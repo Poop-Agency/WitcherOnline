@@ -1,4 +1,27 @@
-# Witcher Online
+# Witcher 3 co-op
+
+**The Witcher 3 Remastered in co-op, for a party of friends**: everyone with their own Geralt and their own save, the same monsters, quests, loot
+and cutscenes. No player against player.
+
+This is our version of [Emillock's port](https://github.com/Emillock/WitcherOnline) of
+[Witcher Online](https://github.com/rejuvenate7/WitcherOnline), by rejuvenate7 and contributors. It starts from 0.7.2 and **has no release of its own yet**:
+to play today, take [Emillock's 0.7.2](https://github.com/Emillock/witcher3-coop/releases/tag/v0.7.2).
+
+| | |
+|---|---|
+| Where we are going | [Roadmap](docs/dev/ROADMAP.md): solid at 2, then up to 4 players, shared difficulty, revive, finishers seen by all |
+| A bug or an idea | [Issues](https://github.com/Poop-Agency/WitcherOnline/issues) |
+| Steam relay, player package, tests | [witcher3-coop](https://github.com/Poop-Agency/witcher3-coop) |
+| Working on it | [CLAUDE.md](CLAUDE.md), [Contributing](docs/dev/CONTRIBUTING.md) |
+
+GPL-3.0, see [LICENSE](LICENSE). Credits are at the end of this page. Not affiliated with CD PROJEKT RED.
+
+---
+
+*Below: the README of Witcher Online as it came with the fork. It describes the original mod; some of it is out of date here (monsters and quests are
+shared now).*
+
+## Witcher Online
 <div align="left">
   <a href="https://www.youtube.com/watch?v=E36I77ardm4">
     <img
@@ -143,3 +166,4 @@ Join the Discord to report any bugs or issues you encounter with the mod.
 - [rejuvenate7](https://github.com/rejuvenate7) - Lead developer
 - [x4lva](https://github.com/x4lva) - Co-developer, Gwent sync
 - [Flawkee](https://github.com/flawkee) - Co-developer, Native hook / NPC sync (in progress)
+- [Emillock](https://github.com/Emillock) and contributors - Remastered port, shared monsters and quests, on which this version is based
