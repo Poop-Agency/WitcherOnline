@@ -52,7 +52,7 @@ python package\build_package.py 0.4.0
    publish a version that has none.
 6. Put the game folder back on the released package, and record the run in `work\CHANGES.md`.
 
-The package step writes `<root>\work\dist\W3Coop-0.4.0` and its zip. [config.py](config.py) finds the game
+The package step writes `<root>\work\dist\W3Coop-0.4.0` and its zip. [config.py](../config.py) finds the game
 through Steam's library folders. You can override paths with `W3_GAME_DIR`, `W3C_ROOT` and `W3C_WORK`.
 
 ## The mod's text
