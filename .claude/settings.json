@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/inbox.py\" --hook 2>/dev/null || py -3 \"$CLAUDE_PROJECT_DIR/tools/inbox.py\" --hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/inbox.py\" --hook 2>/dev/null || py -3 \"$CLAUDE_PROJECT_DIR/tools/inbox.py\" --hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

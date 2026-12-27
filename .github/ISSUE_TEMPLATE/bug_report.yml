@@ -1,0 +1,94 @@
+name: Bug report
+description: Something went wrong while playing in co-op.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! This page is public: **attach no game file and no save**, and remove IP addresses and personal folder names from logs.
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+      description: All players need the same one.
+      placeholder: "0.7.2"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Game build
+      description: "Right-click bin\\x64_dx12\\witcher3.exe, Properties, Details, File version."
+      placeholder: "5.0.0.1145604"
+    validations:
+      required: true
+  - type: dropdown
+    id: players
+    attributes:
+      label: Number of players in the party
+      options:
+        - "2"
+        - "3"
+        - "4"
+        - "Not in a party"
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Who saw the problem
+      options:
+        - The party leader
+        - A member
+        - Everyone
+        - I don't know
+    validations:
+      required: true
+  - type: dropdown
+    id: link
+    attributes:
+      label: How you were connected
+      options:
+        - Steam (Host co-op / Join co-op)
+        - A server by its address
+        - Two copies on one PC
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the game
+      description: The region, and the quest with its current objective.
+      placeholder: "Velen, Family Matters, talk to the Baron"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What each player was doing, and what each one saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: The steps, and whether it happens every time, sometimes, or happened once.
+    validations:
+      required: true
+  - type: input
+    id: mods
+    attributes:
+      label: Other mods installed
+      placeholder: "none"
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshot, clip or log

@@ -398,3 +398,10 @@ bin/
 .DS_Store
 
 .idea/
+
+### This project ###
+# One machine's private files: paths, permissions, logs, builds, game files. Anchored: the mod has script folders named "local" too.
+/local/*
+!/local/README.md
+!/local/setup.template.md
+__pycache__/

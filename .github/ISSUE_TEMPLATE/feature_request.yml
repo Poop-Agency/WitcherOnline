@@ -1,0 +1,28 @@
+name: Idea or request
+description: Something the co-op could do, or do differently.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. This mod is about co-op: player against player (duels, arena) is out of its scope.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should happen, and where in the game (a quest, a monster, a menu, a moment).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What playing it is like now, and what would be better.
+    validations:
+      required: true
+  - type: input
+    id: players
+    attributes:
+      label: Number of players you play with
+      placeholder: "2"
