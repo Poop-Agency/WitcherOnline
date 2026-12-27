@@ -24,18 +24,19 @@ We do not merge Emillock's updates regularly, nor send ours. The `upstream` remo
 that we need is picked by hand, in its own PR that names the commit.
 **Cost, known**: their later fixes do not arrive by themselves, support for a new game build above all.
 
-## D6 (2026-12-28, owner): two repositories, one board
-`witcher3-coop` (relay, package, tests) is forked too, so that we can publish our own versions. The issues of both are in this repository, on one
-board, with the label `relay` or `test` when the work is over there.
+## D6 (2026-12-28, owner): one repository
+`Emillock/witcher3-coop` (Steam relay, player package, test harness) is imported into `w3coop/`, at commit `d655832`, under its MIT license. It was
+first forked as a second repository; the owner preferred a single one the same day. A change to the mod and its test is now one PR, and no submodule has to follow.
+**Consequence**: its history stays in Emillock's repository, and the numbers of issues in its files are not ours.
 
 ## D7 (2026-12-28): English in the repository, French with the owner
 As in our other co-op mods. Files, issues, PRs and commits in English; replies to the owner in French.
 
 ## D8 (2026-12-28): public, GPL-3.0, no game file
-A fork of a public repository is public. The license and the credits stay. No file of the game, no save, no personal path.
+A fork of a public repository is public. The licenses (MIT for `w3coop/`) and the credits stay. No file of the game, no save, no personal path.
 
 ## D9 (inherited): the leader's world is the authority
-From `witcher3-coop`, `docs/true-coop-design.md`: the leader's game owns the monsters, story goes from the leader to the members, everyone
+From [true-coop-design.md](../../w3coop/docs/true-coop-design.md): the leader's game owns the monsters, story goes from the leader to the members, everyone
 keeps their own save. Nothing of ours changes it.
 
 ## D10 (2026-12-28): a script is the proof

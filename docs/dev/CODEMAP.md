@@ -44,7 +44,7 @@ The server accepts 16 channels per player (`MAX_COOP_CHANNELS`); these are 14. A
 |---|---|
 | `NativeBridge.cpp`, `registrations[]` | The functions given to the scripts |
 | `NativeBridge.cpp`, `FindFactsSite`, `ReadAllFacts` | Quest facts read in the game's memory; depends on the build |
-| `NativeBridge.cpp`, `WO_SceneInputs` | The table that lets a member play the leader's cutscene (`scene_inputs.txt`, made by `witcher3-coop`) |
+| `NativeBridge.cpp`, `WO_SceneInputs` | The table that lets a member play the leader's cutscene (`scene_inputs.txt`, made by `w3coop/scene_inputs.py`) |
 | `dllmain.cpp`, `ProcessOutbound`, `HandleServerPacket` | Packets out and in |
 
 ## Server (`server/src/`)

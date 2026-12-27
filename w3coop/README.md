@@ -1,5 +1,9 @@
 # Witcher 3 co-op (Remastered)
 
+> **Imported from [Emillock/witcher3-coop](https://github.com/Emillock/witcher3-coop)**, commit `d655832` (0.7.2), under its MIT
+> [license](LICENSE). In this repository the mod is the parent folder, not a submodule, and the downloads below are Emillock's: we have no
+> release of our own yet. Issues, roadmap and rules: [the brief](../CLAUDE.md).
+
 Play The Witcher 3: Wild Hunt **Remastered (patch 5.01)** with friends over Steam, using
 [Witcher Online](https://github.com/rejuvenate7/WitcherOnline) ported to the Remastered build. Everyone keeps
 their own save. The party leader's world owns the monsters, and the others fight copies that move, attack and
@@ -65,11 +69,9 @@ It loads the game's own `steam_api64.dll`. No Steamworks SDK files are in this r
 | What is tested, and the known limits | [docs/status.md](docs/status.md) |
 | Version history | [docs/versions.md](docs/versions.md) |
 
-The mod itself lives in the fork [Emillock/WitcherOnline](https://github.com/Emillock/WitcherOnline) on
-`main`, and is included here as the submodule `WitcherOnline`, pinned to the commit these tools were tested
-with. Clone with `git clone --recurse-submodules`. This repo holds what goes around it: **w3relay**,
-which carries the game's traffic over Steam; the **player package** builder; and the **test harness** that runs
-two game copies on one PC with an in-game bot.
+The mod itself is in the parent folder ([witcher/](../witcher), [client/](../client), [server/](../server)). This folder holds what goes around
+it: **w3relay**, which carries the game's traffic over Steam; the **player package** builder; and the **test harness** that runs two game
+copies on one PC with an in-game bot.
 
 ## Credits and licenses
 

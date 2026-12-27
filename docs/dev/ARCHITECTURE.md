@@ -1,7 +1,7 @@
 # Architecture
 
 How the parts fit. Where things are in the code: [CODEMAP.md](CODEMAP.md). The co-op's design, in depth:
-[`witcher3-coop/docs/true-coop-design.md`](https://github.com/Poop-Agency/witcher3-coop/blob/main/docs/true-coop-design.md).
+[`w3coop/docs/true-coop-design.md`](../../w3coop/docs/true-coop-design.md).
 
 ```
  game scripts (.ws)  <->  client DLL  <- UDP ->  Java server  <- UDP ->  client DLL  <->  game scripts
@@ -19,7 +19,7 @@ How the parts fit. Where things are in the code: [CODEMAP.md](CODEMAP.md). The c
 | Native bridge | `WitcherNativeBridge`, another project | Registers our functions in the game; finds its way by byte patterns |
 | Server | `server/`, Java 21 | Receives each player's state and sends it to everyone; bans, whitelist, status page |
 | Gwent board | `gwent/` | Patches to the game's own board, built by each player from their own game |
-| Relay, package, tests | `witcher3-coop` | Carry the traffic over Steam, make the player's zip, drive two copies of the game |
+| Relay, package, tests | `w3coop/` | Carry the traffic over Steam, make the player's zip, drive two copies of the game |
 
 ## How they talk
 
@@ -33,7 +33,7 @@ How the parts fit. Where things are in the code: [CODEMAP.md](CODEMAP.md). The c
 
 | Build of `witcher3.exe` | State |
 |---|---|
-| 5.0.0.1048522 | supported, by `witcher3-coop`'s documentation |
+| 5.0.0.1048522 | supported, by `w3coop/`'s documentation |
 | 5.0.0.1090142 (2026-10-29) | supported, by the same |
 | 5.0.0.1145604 | bridge signatures found, offline, 2026-12-27; **not launched** (#2) |
 

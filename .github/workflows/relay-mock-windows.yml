@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - test/relay-windows-ci
   pull_request:
     branches:
       - main
@@ -16,6 +15,9 @@ permissions:
 jobs:
   mock-steam:
     runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: w3coop
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5

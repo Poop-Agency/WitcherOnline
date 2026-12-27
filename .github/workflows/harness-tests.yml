@@ -18,6 +18,9 @@ jobs:
     # Steam. config.py falls back to a path when no game is installed, so a runner without
     # one is fine - but it cannot run on Linux at all.
     runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: w3coop
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5

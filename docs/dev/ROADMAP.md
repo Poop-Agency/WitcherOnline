@@ -14,9 +14,9 @@ Legend: ⏳ in progress · ⬜ to do · ✅ done · ⛔ blocked
 - ⬜ **M0.3** build everything from source (#4)
 - ⬜ **M0.4** testbed: two copies see each other by script (#5)
 - ⬜ **M0.5** remove what an older Witcher Online left in the game folder (#6)
-- ⬜ **M0.6** CI green on both repositories (#7)
+- ⬜ **M0.6** CI green (#7)
 
-**Done when** a package built from our repositories starts the game, and `see_each_other` and `movement` pass with it.
+**Done when** a package built from our repository starts the game, and `see_each_other` and `movement` pass with it.
 
 ## ⬜ M1: two players, for real
 - ⬜ **M1.1** a real evening of play on two PCs (#8)
@@ -25,7 +25,7 @@ Legend: ⏳ in progress · ⬜ to do · ✅ done · ⛔ blocked
 **Done when** two people play an evening without a blocking bug.
 
 ## ⬜ M2: three and four players
-Scope: #12. Three real players or more have never been tested (`witcher3-coop`, `docs/status.md`).
+Scope: #12. Three real players or more have never been tested ([w3coop/docs/status.md](../../w3coop/docs/status.md)).
 **Done when** a fight, a quest and a loaded save are checked at 4, and 2 players still pass the suite.
 
 ## ⬜ M3: shared difficulty

@@ -9,11 +9,11 @@ judge the feel, and find what no scenario looked for.
 |---|---|---|
 | Server | [server/tests/README.md](../../server/tests/README.md), also in CI | Java 21, Python |
 | Gwent tools | `gwent/tests/` ([gwent/README.md](../../gwent/README.md)) | Python, some with the game's files |
-| Relay | `relay\selftest.py`, `relay\multi_peer_test.py` in `witcher3-coop` | Windows |
-| Scripts compile | `compile.sh <tag>` in `witcher3-coop` | Windows, the game |
-| Co-op | `run_test.py <scenario>`, `run_suite.py` in `witcher3-coop` | Windows, the game twice, about 10.6 GB of graphics memory as measured by its author |
+| Relay | `relay\selftest.py`, `relay\multi_peer_test.py` in `w3coop/`, also in CI | Windows |
+| Scripts compile | `compile.sh <tag>` in `w3coop/` | Windows, the game |
+| Co-op | `run_test.py <scenario>`, `run_suite.py` in `w3coop/` | Windows, the game twice, about 10.6 GB of graphics memory as measured by its author |
 
-Every scenario: [`witcher3-coop/docs/testing.md`](https://github.com/Poop-Agency/witcher3-coop/blob/main/docs/testing.md).
+Every scenario: [`w3coop/docs/testing.md`](../../w3coop/docs/testing.md).
 **None of the levels that need the game has been run for this project yet** (#5).
 
 ## Rules for a test

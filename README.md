@@ -11,7 +11,7 @@ to play today, take [Emillock's 0.7.2](https://github.com/Emillock/witcher3-coop
 |---|---|
 | Where we are going | [Roadmap](docs/dev/ROADMAP.md): solid at 2, then up to 4 players, shared difficulty, revive, finishers seen by all |
 | A bug or an idea | [Issues](https://github.com/Poop-Agency/WitcherOnline/issues) |
-| Steam relay, player package, tests | [witcher3-coop](https://github.com/Poop-Agency/witcher3-coop) |
+| Steam relay, player package, tests | [w3coop/](w3coop/README.md) |
 | Working on it | [CLAUDE.md](CLAUDE.md), [Contributing](docs/dev/CONTRIBUTING.md) |
 
 GPL-3.0, see [LICENSE](LICENSE). Credits are at the end of this page. Not affiliated with CD PROJEKT RED.

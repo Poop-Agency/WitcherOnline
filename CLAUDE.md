@@ -13,12 +13,12 @@ counts, everyone with their own Geralt and their own save. We start from Emilloc
 already shares monsters, loot, quests and cutscenes, make it solid at 2, bring it to 4, then add what it lacks. **No
 player against player.** Design: [docs/dev/VISION.md](docs/dev/VISION.md).
 
-## Two repositories, one board
+## The repository
 
-| Repository | Contents |
+| Folder | Contents |
 |---|---|
-| `WitcherOnline` (this one) | The mod: game scripts, client DLL, server, Gwent board. **All the issues, for both** |
-| [`witcher3-coop`](https://github.com/Poop-Agency/witcher3-coop) | Around it: Steam relay, player package, test harness, and the most detailed documentation. This repository is its submodule |
+| `witcher/`, `client/`, `server/`, `gwent/` | The mod: game scripts, client DLL, server, Gwent board |
+| [`w3coop/`](w3coop/README.md) | Around it: Steam relay, player package, test harness, and the most detailed documentation (MIT, from Emillock's `witcher3-coop`) |
 
 Board: ["Witcher 3 Co-op"](https://github.com/orgs/Poop-Agency/projects/4).
 
@@ -31,7 +31,7 @@ decision goes there, with a line here if it shapes the rest.
 - **D2** what we want from the original is written anew, never taken out of its compiled file.
 - **D3** co-op only: no duel, no arena. **D4** up to 4 players; 2 are validated first.
 - **D5** an independent project: `upstream` is read-only, a useful fix is picked by hand.
-- **D6** two repositories, one board, issues here. **D7** repository in English, replies to the owner in French.
+- **D6** one repository: the relay, package and tests are in `w3coop/`. **D7** repository in English, replies to the owner in French.
 - **D8** public repository, GPL-3.0, credits kept, no game file. **D9** the leader's world is the authority; everyone keeps
   their own save. **D10** the proof is a scripted test with two copies of the game; playing judges the feel.
 
@@ -57,10 +57,10 @@ with it on the current build (5.0.0.1145604): only the bridge's signatures were 
    every fact has a source (file:line, log or URL). Write "unknown" rather than guessing.
 2. **Journal**: one file per PR in `docs/dev/journal/` (`python3 tools/journal.py --new <branch>`: what was done,
    failures with exact messages, next action). Update ROADMAP.md and "Current status" above.
-3. **Ask the owner first** before installing software, launching the game, or changing anything outside the two
-   repositories. That includes the game folder and the saves. Permissions already given are in `local/setup.md`, for this machine only.
-4. Mod code goes where it already is (ARCHITECTURE.md); our Python scripts in `tools/`; tests that need the game in
-   `witcher3-coop`.
+3. **Ask the owner first** before installing software, launching the game, or changing anything outside the
+   repository. That includes the game folder and the saves. Permissions already given are in `local/setup.md`, for this machine only.
+4. Mod code goes where it already is (ARCHITECTURE.md); our Python scripts in `tools/`; relay, package and tests that
+   need the game in `w3coop/`.
 5. **Step by step** (ROADMAP): no milestone N+1 before milestone N is validated.
 6. No personal path, real name or email in tracked files, issues or PRs. The journal names people by handle.
 7. **Never push to `main`**: a branch, a PR with its test results, the owner's OK, then merge and delete the branch.
@@ -87,4 +87,4 @@ with it on the current build (5.0.0.1145604): only the bridge's signatures were 
 | [docs/dev/journal/](docs/dev/journal/README.md) | Journal, one file per PR |
 | [gwent/README.md](gwent/README.md) | The Gwent board: build and test |
 | [server/tests/README.md](server/tests/README.md) | The server's tests, without the game |
-| [`witcher3-coop/docs/`](https://github.com/Poop-Agency/witcher3-coop/tree/main/docs) | Build, tests, design and limits in depth, inherited with the fork |
+| [`w3coop/docs/`](w3coop/docs) | Build, tests, design and limits in depth, inherited with the import |
