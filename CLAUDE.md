@@ -48,8 +48,9 @@ Details: [docs/dev/PITFALLS.md](docs/dev/PITFALLS.md).
 
 ## Current status
 
-**M0 in progress.** The organization is in place; nothing of the mod has changed since 0.7.2. The game has not been launched
-with it on the current build (5.0.0.1145604): only the bridge's signatures were checked, offline. **Next**: M0.1 (#2).
+**M0 in progress.** The organization is in place; nothing of the mod has changed since 0.7.2. The published 0.7.2
+package runs on the current build (5.0.0.1145604): it starts, loads a save and reads the quest facts, with one player (#2). Nothing has been built
+from source yet, and no two games have met. **Next**: M0.2, the Windows tools (#3).
 
 ## Working rules
 

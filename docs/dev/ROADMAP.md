@@ -8,13 +8,13 @@ broken down when it comes.
 Legend: ⏳ in progress · ⬜ to do · ✅ done · ⛔ blocked
 
 ## ⏳ M0: foundations
-- ⏳ project setup: board, rules, docs (#1)
-- ⬜ **M0.1** the mod runs on game build 5.0.0.1145604 (#2)
+- ✅ project setup: board, rules, docs (#1)
+- ✅ **M0.1** the mod runs on game build 5.0.0.1145604 (#2, 2026-12-28)
 - ⬜ **M0.2** Windows tools for building and testing (#3)
 - ⬜ **M0.3** build everything from source (#4)
 - ⬜ **M0.4** testbed: two copies see each other by script (#5)
 - ⬜ **M0.5** remove what an older Witcher Online left in the game folder (#6)
-- ⬜ **M0.6** CI green (#7)
+- ✅ **M0.6** CI green (#7, 2026-12-28)
 
 **Done when** a package built from our repository starts the game, and `see_each_other` and `movement` pass with it.
 

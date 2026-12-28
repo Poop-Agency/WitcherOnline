@@ -35,7 +35,7 @@ How the parts fit. Where things are in the code: [CODEMAP.md](CODEMAP.md). The c
 |---|---|
 | 5.0.0.1048522 | supported, by `w3coop/`'s documentation |
 | 5.0.0.1090142 (2026-10-29) | supported, by the same |
-| 5.0.0.1145604 | bridge signatures found, offline, 2026-12-27; **not launched** (#2) |
+| 5.0.0.1145604 | 0.7.2 starts, compiles its scripts, loads a save and reads the quest facts, one player, 2026-12-28 (#2); **co-op itself not tried** |
 
 Two things depend on the build: the bridge's signatures (without them the game crashes at startup, or our functions are missing), and the byte pattern
 that finds the quest facts (`FindFactsSite`: without it, quest-fact sync turns itself off and the log says so).

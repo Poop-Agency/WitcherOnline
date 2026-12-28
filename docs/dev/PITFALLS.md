@@ -13,6 +13,9 @@ from there or from the fork's history, and were not checked again.
 - **The engine's clock goes back when a save is loaded**, while the mod's objects live on (`anno.ws`, near the top): measure time with the mod's
   own clock.
 - **Mods that replace the game's effect list** remove burning, bleeding or knockdown, with or without co-op (*inherited*).
+- **The game's script check closes with code 3** when all is well, seen on 5.0.0.1145604 (#2): judge by the error window, `mods.settings` and the
+  compiled scripts, not by the code. Command: `witcher3.exe -verifyscriptsandexit`, with `SteamAppId` and `SteamGameId` set to 292030.
+- **`x64.final.redscripts` in `content\content0` is written again** when the mods change: it is the game's compiled scripts, mods included.
 
 ## WitcherScript
 - **`&&` and `||` evaluate both sides** (*inherited*, commit `fadf496`): `i < a.Size() && a[i].x` still reads out of range. Nest the `if`s.
