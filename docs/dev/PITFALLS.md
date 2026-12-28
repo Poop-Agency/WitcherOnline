@@ -17,7 +17,13 @@ from there or from the fork's history, and were not checked again.
   compiled scripts, not by the code. Command: `witcher3.exe -verifyscriptsandexit`, with `SteamAppId` and `SteamGameId` set to 292030.
 - **`x64.final.redscripts` in `content\content0` is written again** when the mods change: it is the game's compiled scripts, mods included.
 
+- **This build shows no text for a script error** (#3): it turns the mod off and goes on. `compile.py` says `MODS REFUSED`; find the line by emptying functions one
+  at a time.
+- **A missing DLC bundle makes a save load for ever** (#5): black window, one core busy, no message. Cause met: a clone without Git LFS holds 130-byte pointers.
+  `deploy.py` refuses them; run `git lfs pull`.
+
 ## WitcherScript
+- **`state` is a keyword**, and a function may not add to a field through two objects (`theGame.x.y.n += 1` was refused): take a local variable.
 - **`&&` and `||` evaluate both sides** (*inherited*, commit `fadf496`): `i < a.Size() && a[i].x` still reads out of range. Nest the `if`s.
 - **`map` is a keyword in 5.x** (*inherited*, commit `7985fac`).
 
@@ -25,6 +31,7 @@ from there or from the fork's history, and were not checked again.
 - **A co-op message whose content did not change reaches the scripts once**: the client drops repeats. A message that must be heard again carries a
   counter.
 - **Fields are separated by spaces**: a space inside a value travels as `*` (`CoopEncode`).
+- **The scripts take the place of a player they know from `MOVE` alone**: `UPDATE1A` only places a new one.
 - **Two players with the same name**: the server refuses the second one.
 
 ## The repository

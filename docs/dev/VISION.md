@@ -20,17 +20,17 @@ do, and their hits are applied in the leader's world. Quest progress goes from t
 | Loot of a shared kill | in both worlds, often a second set for the member | to decide (#9) |
 | Quests, facts, rewards | leader to members | reliable over a whole playthrough |
 | Dialogues, cutscenes | the leader's choices; a member can watch the leader's cutscene | the same |
-| Difficulty | nothing found in the scripts | the leader's, for all (M3) |
-| Death | nothing found that lets a friend help | a friend helps you up (M4) |
-| Finishers | only the player who lands it sees it | everyone sees it (M5) |
-| Players | tested with 2 | 4 (M2) |
+| Difficulty | the leader's, for all (written, #13) | the same, checked between two games |
+| Death | a friend helps you up (written, #14) | the same, checked between two games |
+| Finishers | the others see another move, chosen at random | everyone sees the real one (#15) |
+| Players | tested with 2 | 4 (M3) |
 | Gwent, trading, riding along, emotes, morphs | present | kept as they are |
 
 ## Open questions for the owner
 
-Each one is asked when its milestone comes.
-
-1. The second set of loot: a gift we keep, or a bug? (M1, #9)
-2. Difficulty: when a member leaves, do they get their own setting back at once? (M3, #13)
-3. Revive: how long down, at what cost, what when everyone is down, can one get up alone? (M4, #14)
-4. The name and version numbers of our release. (M6, #16)
+1. What to take next from the original: [INVENTORY.md](INVENTORY.md).
+2. Falls (#14). In place until answered, all at the top of `partyPlay.ws`: a friend standing within 2.5 m for 3 s gets you up with half your health; alone, up after
+   30 s with a quarter; everyone down for 5 s, up with half, for 10% of one's crowns (500 at most); nothing hurts for 3 s after getting up. On a horse or a boat, or
+   as Ciri, a death stays the game's own.
+3. The second set of loot: a gift we keep, or a bug? (#9)
+4. The name and version numbers of our release (#16). Until then `CoopVersion()` still says 0.7.2, and does not warn a player of the original 0.7.2.

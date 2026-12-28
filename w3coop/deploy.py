@@ -134,6 +134,11 @@ def install(a):
                     wanted[rel] = os.path.join(dp, f)
                 elif why == "drop":
                     unwanted.add(rel)
+    # a clone without Git LFS holds 130-byte pointers instead of the bundles: with one in the DLC the game loads for ever
+    for src in wanted.values():
+        with open(src, "rb") as f:
+            if f.read(40).startswith(b"version https://git-lfs.github.com/"):
+                sys.exit(f"{src} is a Git LFS pointer, not the file: run `git lfs pull`. Nothing was installed.")
     try:
         for rel in wanted:
             # a hidden file this deploy overwrites after all: uninstall restores it like any other backup

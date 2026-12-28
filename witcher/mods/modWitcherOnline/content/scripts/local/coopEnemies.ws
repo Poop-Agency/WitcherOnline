@@ -885,6 +885,18 @@ class r_CoopEnemies
         }
     }
 
+    private var partyPlay : r_PartyPlay;
+
+    // difficulty, falls, invitations and notices (partyPlay.ws)
+    public function GetPartyPlay() : r_PartyPlay
+    {
+        if(!partyPlay)
+        {
+            partyPlay = new r_PartyPlay in this;
+        }
+        return partyPlay;
+    }
+
     // 0 off, 1 leader of a party with members, 2 member
     public function GetRole() : int
     {
@@ -960,6 +972,7 @@ class r_CoopEnemies
         ClearThrows(now);
         role = GetRole();
         CheckLeaderTravel(now, role);
+        GetPartyPlay().Tick(now, role);
 
         if(role == 1)
         {
@@ -2270,6 +2283,11 @@ class r_CoopEnemies
         attacker = (CActor)act.attacker;
         victim = (CActor)act.victim;
 
+        // just helped up, or back up: a moment to get clear
+        if(victim && victim == thePlayer && GetPartyPlay().IsSafe())
+        {
+            return true;
+        }
         // a member's puppets only hurt it through the leader's hits
         if((CNewNPC)attacker && IsPuppet((CNewNPC)attacker) && act.GetBuffSourceName() != "W3CoopHurt")
         {
@@ -4496,6 +4514,10 @@ class r_CoopEnemies
         {
             OnPingEcho(sender, count);
         }
+        else if(WO_Str(0) == "ps")
+        {
+            GetPartyPlay().OnState(sender, count);
+        }
     }
 
     // This player's horse standing where it was left (not ridden, within 100 m): other players' games keep Witcher
@@ -5233,6 +5255,14 @@ class r_CoopEnemies
         }
         guiManager.ShowUserDialogAdv(W3CoopPartyMessageId(), "W3Coop", "Join " + user + "'s party? Then their world's "
             + "monsters and quest progress count for you both.", false, UDB_YesNo);
+    }
+
+    // An invitation (partyPlay.ws), asked in the same dialog.
+    public function AskJoinParty(user : string)
+    {
+        partyAsked = user;
+        askLeaveAt = 0;
+        theGame.GetGuiManager().ShowUserDialogAdv(W3CoopPartyMessageId(), "W3Coop", user + " " + WO_Text(2111114291), false, UDB_YesNo);
     }
 
     // the answer to the trading question (CR4GuiManager.UserDialogCallback): no leads to the party question, which

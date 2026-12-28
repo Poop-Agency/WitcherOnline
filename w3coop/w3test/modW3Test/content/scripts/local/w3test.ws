@@ -234,7 +234,7 @@ function OnConfigUI()
             CloseMenu();
         }
         // it pauses the game, the bot's loop too: respawn as its button does
-        if(GetMenuName() == 'DeathScreenMenu')
+        if(GetMenuName() == 'DeathScreenMenu' && !W3T_PlayDeathScreen())
         {
             W3T_RespawnFromDeath();
         }
@@ -519,6 +519,22 @@ statemachine class W3T_Bot
     public var home : Vector;            // where the save put the player, and its facing; each session scenario starts there
     public var homeRot : EulerAngles;
     public var homeSet : bool;
+
+    public var ally : W3T_Ally;          // party_play
+
+    public function PlayNext(what : string)
+    {
+        scenarioPhase += 1;
+        scenarioTime = ElapsedS();
+        scenarioCount = 0;
+        ally.Say();
+        W3T_Log("PLAY step " + scenarioPhase + ": " + what);
+    }
+
+    public function PlayFor() : float
+    {
+        return ElapsedS() - scenarioTime;
+    }
 
     public function Start()
     {

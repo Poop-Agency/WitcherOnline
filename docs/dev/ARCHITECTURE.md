@@ -16,7 +16,7 @@ How the parts fit. Where things are in the code: [CODEMAP.md](CODEMAP.md). The c
 | Game scripts | `witcher/mods/modWitcherOnline/content/scripts/` | Everything one sees and plays: other players, party, shared monsters, quests, menus |
 | Stand-ins | `witcher/mods/modWitcherOnlineCompat/` | Replace two optional mods, Custom Player Characters and Chill Out, when they are absent |
 | Client | `client/`, C++, loaded by Ultimate ASI Loader | The network, and the functions the scripts call (`WO_Send`, `WO_Poll`, `WO_FactsPage`...) |
-| Native bridge | `WitcherNativeBridge`, another project | Registers our functions in the game; finds its way by byte patterns |
+| Native bridge | `bridge/`, source taken from the 0.7.2 package (MIT) | Registers our functions in the game; finds its way by byte patterns |
 | Server | `server/`, Java 21 | Receives each player's state and sends it to everyone; bans, whitelist, status page |
 | Gwent board | `gwent/` | Patches to the game's own board, built by each player from their own game |
 | Relay, package, tests | `w3coop/` | Carry the traffic over Steam, make the player's zip, drive two copies of the game |
