@@ -10,11 +10,13 @@ judge the feel, and find what no scenario looked for.
 | Server | [server/tests/README.md](../../server/tests/README.md), also in CI | Java 21, Python |
 | Gwent tools | `gwent/tests/` ([gwent/README.md](../../gwent/README.md)) | Python, some with the game's files |
 | Relay | `relay\selftest.py`, `relay\multi_peer_test.py` in `w3coop/`, also in CI | Windows |
-| Scripts compile | `compile.sh <tag>` in `w3coop/` | Windows, the game |
+| Everything compiles | `build-windows.yml`, on each push | nothing |
+| Scripts compile | `compile.py <tag>` in `w3coop/` | Windows, the game |
+| One player and a scripted member | `run_test.py party_play` in `w3coop/`; reverse control `W3T_FALLS=off` | Windows, the game once |
 | Co-op | `run_test.py <scenario>`, `run_suite.py` in `w3coop/` | Windows, the game twice, about 10.6 GB of graphics memory as measured by its author |
 
 Every scenario: [`w3coop/docs/testing.md`](../../w3coop/docs/testing.md).
-**None of the levels that need the game has been run for this project yet** (#5).
+**No scenario with two copies of the game has been run for this project yet** (#5).
 
 ## Rules for a test
 

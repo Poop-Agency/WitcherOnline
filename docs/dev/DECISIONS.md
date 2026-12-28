@@ -42,3 +42,7 @@ keeps their own save. Nothing of ours changes it.
 ## D10 (2026-12-28): a script is the proof
 A behavior is validated by a scripted test with two copies of the game and a reverse control ([QA.md](QA.md)). Play sessions judge the feel, and
 find what no script looked for.
+
+## D11 (2026-12-28, owner): what the original does better comes first
+"Take the fork, and take everything the original does better." The features come before three and four players, which replaces the order given in D4; each is still
+written for 4. The list is [INVENTORY.md](INVENTORY.md).

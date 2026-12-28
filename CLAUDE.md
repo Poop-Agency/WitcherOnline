@@ -10,7 +10,7 @@
 
 **The Witcher 3 Remastered (5.x) in co-op, from start to end, for up to 4 friends**: one party, one leader whose world
 counts, everyone with their own Geralt and their own save. We start from Emillock's port of Witcher Online (0.7.2), which
-already shares monsters, loot, quests and cutscenes, make it solid at 2, bring it to 4, then add what it lacks. **No
+already shares monsters, loot, quests and cutscenes, add what the original does better, make it solid at 2, then bring it to 4. **No
 player against player.** Design: [docs/dev/VISION.md](docs/dev/VISION.md).
 
 ## The repository
@@ -29,7 +29,7 @@ decision goes there, with a line here if it shapes the rest.
 
 - **D1** the base is Emillock's fork, not the original: the original no longer publishes its scripts.
 - **D2** what we want from the original is written anew, never taken out of its compiled file.
-- **D3** co-op only: no duel, no arena. **D4** up to 4 players; 2 are validated first.
+- **D3** co-op only: no duel, no arena. **D4** up to 4 players; 2 are validated first. **D11** the original's better features come before 3 and 4 players.
 - **D5** an independent project: `upstream` is read-only, a useful fix is picked by hand.
 - **D6** one repository: the relay, package and tests are in `w3coop/`. **D7** repository in English, replies to the owner in French.
 - **D8** public repository, GPL-3.0, credits kept, no game file. **D9** the leader's world is the authority; everyone keeps
@@ -48,9 +48,9 @@ Details: [docs/dev/PITFALLS.md](docs/dev/PITFALLS.md).
 
 ## Current status
 
-**M0 in progress.** The organization is in place; nothing of the mod has changed since 0.7.2. The published 0.7.2
-package runs on the current build (5.0.0.1145604): it starts, loads a save and reads the quest facts, with one player (#2). Nothing has been built
-from source yet, and no two games have met. **Next**: M0.2, the Windows tools (#3).
+**M0 and M1 in progress.** GitHub builds every part from source, and the testbed plays with one copy of the game on build 5.0.0.1145604. Written and passing
+`party_play` against a scripted member: the leader's difficulty, falls and help, invitations (#13, #14). **No two games have met yet.** **Next**: the owner's
+choices in [INVENTORY.md](docs/dev/INVENTORY.md) and the rules for falls (VISION.md), then `see_each_other` and `movement` with two copies (#5).
 
 ## Working rules
 
@@ -78,6 +78,7 @@ from source yet, and no two games have met. **Next**: M0.2, the Windows tools (#
 | `local/setup.md` | This machine (private, from `local/setup.template.md`) |
 | [docs/dev/ROADMAP.md](docs/dev/ROADMAP.md) | Milestones and their validation criteria |
 | [docs/dev/VISION.md](docs/dev/VISION.md) | What the co-op must be; the owner's open questions |
+| [docs/dev/INVENTORY.md](docs/dev/INVENTORY.md) | What the original does better: done, to choose, left out |
 | [docs/dev/DECISIONS.md](docs/dev/DECISIONS.md) | Decisions and their rationale |
 | [docs/dev/ARCHITECTURE.md](docs/dev/ARCHITECTURE.md) | The parts, how they talk, game builds |
 | [docs/dev/CODEMAP.md](docs/dev/CODEMAP.md) | Where things are in the code; the co-op messages |

@@ -1,12 +1,12 @@
 # Building from source
 
-You need Windows, Visual Studio 2022 with the C++ desktop workload, JDK 21, Python 3.10+ and Git Bash.
+Every push builds all of this on GitHub (`build-windows.yml`); the `native` and `server` artifacts hold the result.
+
+To build here you need Windows, Visual Studio 2022 with the C++ desktop workload, JDK 21, Python 3.10+ and Git Bash.
 Put these side by side:
 
 ```
 <root>\WitcherOnline            this repo (any folder name): the mod, and these tools in w3coop\
-<root>\WitcherNativeBridge      rejuvenate7/WitcherNativeBridge (master supports 5.01; the 5.0.0.1090142 fix is a local
-                                commit, its source in the package's W3Coop\source\WitcherNativeBridge.zip)
 <root>\deps\ultimate-asi-loader-9.7.4\dinput8.dll and LICENSE
                                 from Ultimate-ASI-Loader-NoPDB_x64.zip, ThirteenAG/Ultimate-ASI-Loader v9.7.4
 ```
@@ -14,7 +14,7 @@ Put these side by side:
 Run these from a Developer Command Prompt:
 
 ```bat
-cd <root>\WitcherNativeBridge
+cd <root>\WitcherOnline\bridge
 msbuild WitcherNativeBridge.sln -p:Configuration=Release -p:Platform=x64
 
 rem The client project's own OutDir points at a GOG install, so override it.
