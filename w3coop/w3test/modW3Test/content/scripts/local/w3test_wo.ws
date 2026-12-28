@@ -859,6 +859,11 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
         return W3T_TradeBuyer(bot, client, players[0]);
     }
 
+    if(scenario == "party_play")
+    {
+        return W3T_PartyPlay(bot, client);
+    }
+
     if(scenario == "party_rules")
     {
         return W3T_PartyRules(bot, client, client.getCoopEnemies());
