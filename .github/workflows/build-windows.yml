@@ -1,0 +1,61 @@
+name: Build (Windows)
+
+# Builds every compiled part of the mod from this repository. No runner has the game, so the scripts are only
+# checked on a PC that has it (w3coop/compile.sh).
+on:
+  push:
+    branches-ignore:
+      - 'release-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: microsoft/setup-msbuild@v2
+      - name: Native bridge
+        run: msbuild bridge\WitcherNativeBridge.sln -m -p:Configuration=Release -p:Platform=x64 -v:minimal
+      - name: Client
+        run: msbuild client\MultiplayerClient.sln -m -p:Configuration=Release -p:Platform=x64 -v:minimal "-p:OutDir=${{ github.workspace }}\client\build\Release\"
+      - name: Relay (with its own tests)
+        shell: cmd
+        run: call w3coop\relay\build.cmd
+      - name: Test bot
+        shell: cmd
+        run: call w3coop\w3test\build.cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native
+          if-no-files-found: error
+          path: |
+            bridge/build/Release/WitcherNativeBridge.asi
+            client/build/Release/WitcherOnlineClient.asi
+            w3coop/relay/build/w3relay.exe
+            w3coop/w3test/build/w3test.asi
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the server
+        run: |
+          mkdir -p server/build/classes
+          javac -encoding UTF-8 -d server/build/classes server/src/*.java
+          jar cfm server/build/WitcherServer.jar server/src/META-INF/MANIFEST.MF -C server/build/classes .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server
+          path: server/build/WitcherServer.jar
+          if-no-files-found: error

@@ -1,5 +1,5 @@
 # Paths shared by the tools. This folder is part of the mod's repository; the rest is expected beside that repository:
-#   <root>\<this repo>\w3coop (TOOLS)  <root>\<this repo> (WO, the mod)  <root>\WitcherNativeBridge
+#   <root>\<this repo>\w3coop (TOOLS)  <root>\<this repo> (WO, the mod; the native bridge is its bridge\)
 #   <root>\deps\ultimate-asi-loader-9.7.4  <root>\work (runs, backups, manifest; created on demand)
 # Override with W3_GAME_DIR, W3C_ROOT, W3C_WORK.
 import ctypes
@@ -11,7 +11,7 @@ import winreg
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 WO = os.path.dirname(TOOLS)
 ROOT = os.path.normpath(os.environ.get("W3C_ROOT") or os.path.dirname(WO))
-BRIDGE = os.path.join(ROOT, "WitcherNativeBridge")
+BRIDGE = os.path.join(WO, "bridge")
 UAL = os.path.join(ROOT, "deps", "ultimate-asi-loader-9.7.4")
 WORK = os.path.normpath(os.environ.get("W3C_WORK") or os.path.join(ROOT, "work"))
 

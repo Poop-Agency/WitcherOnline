@@ -1,7 +1,7 @@
 @echo off
-rem Builds w3test.asi with the VS 2022 x64 toolchain against the local WitcherNativeBridge build.
+rem Builds w3test.asi with the VS 2022 x64 toolchain against bridge\'s build.
 setlocal
-set BRIDGE=%~dp0..\..\WitcherNativeBridge
+set BRIDGE=%~dp0..\..\bridge
 for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS=%%i"
 call "%VS%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 if not exist "%~dp0build" mkdir "%~dp0build"
