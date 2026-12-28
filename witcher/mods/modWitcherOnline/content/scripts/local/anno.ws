@@ -617,6 +617,14 @@ function OnCallSelectItem(itemId : SItemUniqueId)
         {
             theGame.r_getMultiplayerClient().joinParty(m_DataObject.wo_playerMenuPlayer.username);
         }
+        else if(itemName == 'wo_inviteParty')
+        {
+            PartyPlayHere().Invite(m_DataObject.wo_playerMenuPlayer.username);
+        }
+        else if(itemName == 'wo_disbandParty')
+        {
+            PartyPlayHere().Disband();
+        }
         else if(itemName == 'wo_leaveParty')
         {
             theGame.r_getMultiplayerClient().leaveParty();

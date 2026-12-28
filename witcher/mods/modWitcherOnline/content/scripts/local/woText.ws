@@ -102,6 +102,28 @@ function WO_Text(id : int) : string
         case 2111114264: return "in Other/Unknown";
         case 2111114265: return "'s current location.";
         case 2111114270: return "[Leader]";
+        case 2111114274: return "Difficulty set to the party leader's:";
+        case 2111114275: return "Only the party leader can change the difficulty.";
+        case 2111114276: return "Your own difficulty is back:";
+        case 2111114277: return "Just the Story!";
+        case 2111114278: return "Story and Sword!";
+        case 2111114279: return "Blood and Broken Bones!";
+        case 2111114280: return "Death March!";
+        case 2111114281: return "You are down. A friend who stands next to you will help you up.";
+        case 2111114282: return "is down! Stand next to them to help them up.";
+        case 2111114283: return "Helping up";
+        case 2111114284: return "helped you up.";
+        case 2111114285: return "You got back up.";
+        case 2111114286: return "Everyone was down. You lost";
+        case 2111114287: return "paused.";
+        case 2111114288: return "entered photo mode.";
+        case 2111114289: return "The party leader is in a different region than you!";
+        case 2111114290: return "You are far from the party leader: monsters are not shared at this distance.";
+        case 2111114291: return "invites you to their party. Join? Then their world's monsters and quest progress count for you both.";
+        case 2111114292: return "disbanded the party.";
+        case 2111114293: return "Party invitation sent to";
+        case 2111114294: return "Only the party leader can invite players.";
+        case 2111114295: return "You disbanded the party.";
         default: return GetLocStringById(id);
     }
 }

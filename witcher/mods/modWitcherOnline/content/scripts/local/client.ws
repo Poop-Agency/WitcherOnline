@@ -3187,6 +3187,14 @@ statemachine class r_MultiplayerClient
         else
         {
             getCoopEnemies().MenuAdd(inventory, 'wo_joinParty', "Join " + player.username + "'s party", "icons/inventory/quests/illusion_medallion_quest_item_64x64.png");
+            if(!player.inParty || player.joinedParty != username)
+            {
+                getCoopEnemies().MenuAdd(inventory, 'wo_inviteParty', "Invite to my party", "icons/inventory/quests/illusion_medallion_quest_item_64x64.png");
+            }
+            if(getCoopEnemies().GetRole() == 1)
+            {
+                getCoopEnemies().MenuAdd(inventory, 'wo_disbandParty', "Disband my party", "icons/inventory/quests/illusion_medallion_quest_item_64x64.png");
+            }
         }
 
         getCoopEnemies().MenuAdd(inventory, 'wo_inviteGwent', "Play Gwent", "icons/inventory/gwint/ico_gwent_hero_northern_realms.png");

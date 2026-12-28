@@ -274,3 +274,25 @@
 2111114271||option_MPGhosts_HidePartyHUD|Hide Party HUD
 2111114272||option_MPGhosts_LocalEnemiesOnly|Local Enemies Only
 2111114273||option_MPGhosts_FollowCutscenes|Watch Leader's Cutscenes
+2111114274||wo_party_difficulty_leaders|Difficulty set to the party leader's:
+2111114275||wo_party_difficulty_leader_only|Only the party leader can change the difficulty.
+2111114276||wo_party_difficulty_own|Your own difficulty is back:
+2111114277||wo_party_difficulty_1|Just the Story!
+2111114278||wo_party_difficulty_2|Story and Sword!
+2111114279||wo_party_difficulty_3|Blood and Broken Bones!
+2111114280||wo_party_difficulty_4|Death March!
+2111114281||wo_party_you_are_down|You are down. A friend who stands next to you will help you up.
+2111114282||wo_party_is_down|is down! Stand next to them to help them up.
+2111114283||wo_party_helping|Helping up
+2111114284||wo_party_helped_you|helped you up.
+2111114285||wo_party_up_alone|You got back up.
+2111114286||wo_party_everyone_down|Everyone was down. You lost
+2111114287||wo_party_paused|paused.
+2111114288||wo_party_photo_mode|entered photo mode.
+2111114289||wo_party_other_region|The party leader is in a different region than you!
+2111114290||wo_party_too_far|You are far from the party leader: monsters are not shared at this distance.
+2111114291||wo_party_invites_you|invites you to their party. Join? Then their world's monsters and quest progress count for you both.
+2111114292||wo_party_disbanded_by|disbanded the party.
+2111114293||wo_party_invitation_sent|Party invitation sent to
+2111114294||wo_party_leader_invites|Only the party leader can invite players.
+2111114295||wo_party_disbanded|You disbanded the party.
