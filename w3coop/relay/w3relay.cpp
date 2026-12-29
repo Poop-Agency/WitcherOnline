@@ -40,6 +40,7 @@ namespace
 	constexpr ULONGLONG kKeepaliveMs = 1000;
 	constexpr ULONGLONG kPeerTimeoutMs = 20000;
 	constexpr const char *kLobbyKey = "w3coop";
+	constexpr const char *kHostKey = "host";   // the host's Steam ID: Steam gives a lobby whose owner is gone to another member
 
 	// ---- Steamworks flat API, loaded dynamically (no SDK headers) ----
 
@@ -359,6 +360,7 @@ namespace
 				break;
 			}
 			g_lobby = created->lobby;
+			S.SetLobbyData(S.matchmaking, g_lobby, kHostKey, std::to_string(S.GetSteamID(S.user)).c_str());
 			S.SetLobbyData(S.matchmaking, g_lobby, kLobbyKey, "1");
 			const std::string connect = "+connect_lobby " + std::to_string(g_lobby);
 			S.SetRichPresence(S.friends, "connect", connect.c_str());
@@ -394,8 +396,18 @@ namespace
 				g_pendingJoin = 0;
 				break;
 			}
+			const uint64_t owner = S.GetLobbyOwner(S.matchmaking, enter->lobby);
+			const char *host = S.GetLobbyData(S.matchmaking, enter->lobby, kHostKey);
+			if (host && *host && _strtoui64(host, nullptr, 10) != owner)   // an older relay names no host
+			{
+				printf("The host of that lobby is gone; leaving it.\n");
+				S.LeaveLobby(S.matchmaking, enter->lobby);
+				SkipLobby(enter->lobby, 60000);
+				g_pendingJoin = 0;
+				break;
+			}
 			g_lobby = enter->lobby;
-			g_host = S.GetLobbyOwner(S.matchmaking, g_lobby);
+			g_host = owner;
 			printf("Joined %s's game (lobby %llu).\n", S.GetFriendName(S.friends, g_host), static_cast<unsigned long long>(g_lobby));
 			SendControl(g_host, "hello");
 			break;
