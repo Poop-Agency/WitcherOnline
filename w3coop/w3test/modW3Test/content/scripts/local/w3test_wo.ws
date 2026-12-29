@@ -1023,6 +1023,19 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
         return W3T_EnemySummonsMember(bot, client, client.getCoopEnemies(), players[0]);
     }
 
+    if(scenario == "dialog_pick")
+    {
+        if(ghosts < 1)
+        {
+            return false;
+        }
+        if(W3T_GetEnv("W3T_ROLE") == "mover")
+        {
+            return W3T_PicksLeader(bot, client, players[0]);
+        }
+        return W3T_PicksMember(bot, client, players[0]);
+    }
+
     if(scenario == "dialog_sync")
     {
         if(ghosts < 1)

@@ -6,7 +6,7 @@
 // <party> is the leader's name, "-" outside a party. <fall>, <invitation> and <disbanded> are counters, so a state the
 // server repeats is acted on once. Names go through CoopEncode.
 
-// ---- the rules, in one place. Provisional: the owner has yet to confirm them (issue #14)
+// ---- the rules, in one place. Confirmed by the owner on 2026-12-29 (issue #14)
 
 // how close a friend has to stand to help someone up (m), and for how long (s)
 function WO_HELP_RANGE() : float { return 2.5; }

@@ -764,6 +764,11 @@ statemachine class r_MultiplayerClient
         }
     }
 
+    public function getDialogChoiceSetId() : int
+    {
+        return currentDialogChoiceSetId;
+    }
+
     public function getLastDialogIndex() : int
     {
         if(lastSelectedDialogCount <= 0)
@@ -980,7 +985,7 @@ statemachine class r_MultiplayerClient
         cancelPendingSyncedDialogChoice();
     }
 
-    private function getDialogModule() : CR4HudModuleDialog
+    public function getDialogModule() : CR4HudModuleDialog
     {
         var hud : CR4ScriptedHud;
         var module : CR4HudModuleDialog;
@@ -1133,6 +1138,10 @@ statemachine class r_MultiplayerClient
         pendingSyncedDialogIndex = index;
         pendingSyncedDialogCount = remotePlayer.lastDialogCount;
         pendingSyncedDialogAcceptAt = WO_Now() + 1.0;
+        if(getCoopEnemies().GetDialogPicks().IsHeld(index))
+        {
+            pendingSyncedDialogAcceptAt = WO_Now();
+        }
     }
 
     private function applyRemoteDialogChoice(remotePlayer : r_RemotePlayer)
@@ -1206,7 +1215,7 @@ statemachine class r_MultiplayerClient
         startPendingSyncedDialogChoice(remotePlayer);
     }
 
-    private function isRemotePlayerCloseForDialogSync(remotePlayer : r_RemotePlayer) : bool
+    public function isRemotePlayerCloseForDialogSync(remotePlayer : r_RemotePlayer) : bool
     {
         var localPos : Vector;
         var remotePos : Vector;
@@ -1258,7 +1267,7 @@ statemachine class r_MultiplayerClient
 
     // Whether another player's choices are the ones shown here: by their text where both games speak one language, else
     // by their looks, which two different conversations can share.
-    private function choicesAlike(remoteChoices : array<wo_SSceneChoice>) : bool
+    public function choicesAlike(remoteChoices : array<wo_SSceneChoice>) : bool
     {
         var i : int;
 
@@ -1287,7 +1296,7 @@ statemachine class r_MultiplayerClient
 
     // Which of the choices shown here is the one that player picked; -1 for none. In one and the same scene the two lists
     // may differ (a line only one of them unlocked), so there the text alone decides.
-    private function pickedHere(remotePlayer : r_RemotePlayer) : int
+    public function pickedHere(remotePlayer : r_RemotePlayer) : int
     {
         var i, index : int;
         var mark : string;
