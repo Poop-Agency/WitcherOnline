@@ -52,7 +52,8 @@ Details: [docs/dev/PITFALLS.md](docs/dev/PITFALLS.md).
 
 **M0 and M1 in progress.** Two copies of the game play by script on build 5.0.0.1145604 (2026-12-29): `see_each_other` and `movement` pass (#5), and `party_two`
 passes for the leader's difficulty, falls and help (#13, #14). A member sees the leader's finishers (#15, `finisher_seen`). Any member
-picks the dialogue answer (#27), and a conversation is the whole party's, whoever starts it (#29, #30, `dialog_shared`). **Next**: the members' finishers (#15).
+picks the dialogue answer (#27), and a conversation is the whole party's, whoever starts it (#29, #30, `dialog_shared`). A test package, 0.8.0, and its guide
+are built (#33). **Next**: run the package in the game, then the evening on two PCs (#8).
 
 ## Working rules
 
