@@ -30,6 +30,7 @@ decision goes there, with a line here if it shapes the rest.
 - **D1** the base is Emillock's fork, not the original: the original no longer publishes its scripts.
 - **D2** what we want from the original is written anew, never taken out of its compiled file.
 - **D3** co-op only: no duel, no arena. **D4** up to 4 players; 2 are validated first. **D11** the original's better features come before 3 and 4 players.
+- **D12** everyone sees the same thing: a difference between the players' screens comes first. No chat (voice).
 - **D5** an independent project: `upstream` is read-only, a useful fix is picked by hand.
 - **D6** one repository: the relay, package and tests are in `w3coop/`. **D7** repository in English, replies to the owner in French.
 - **D8** public repository, GPL-3.0, credits kept, no game file. **D9** the leader's world is the authority; everyone keeps
@@ -50,8 +51,8 @@ Details: [docs/dev/PITFALLS.md](docs/dev/PITFALLS.md).
 ## Current status
 
 **M0 and M1 in progress.** Two copies of the game play by script on build 5.0.0.1145604 (2026-12-29): `see_each_other` and `movement` pass (#5), and `party_two`
-passes for the leader's difficulty, falls and help (#13, #14). A member sees the leader's finishers (#15, `finisher_seen`). **Next**: the owner's choices in
-[INVENTORY.md](docs/dev/INVENTORY.md) and the rules for falls (VISION.md).
+passes for the leader's difficulty, falls and help (#13, #14). A member sees the leader's finishers (#15, `finisher_seen`). Any member
+picks the dialogue answer (#27): in progress. **Next**: the owner's choices in [INVENTORY.md](docs/dev/INVENTORY.md).
 
 ## Working rules
 

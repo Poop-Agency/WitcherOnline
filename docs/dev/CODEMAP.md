@@ -8,6 +8,7 @@ Read at commit `e0a7b48` (0.7.2). Line numbers move: search for the name. `S/` s
 | File | Contents |
 |---|---|
 | `S/coopEnemies.ws` | The co-op: shared monsters, hits, loot, journal, facts, rewards, scenes, ping. Class `r_CoopEnemies` |
+| `S/dialogPicks.ws` | Any player of the party picks the dialogue answer. Class `r_DialogPicks`; its delays are at the top |
 | `S/partyPlay.ws` | Difficulty, falls and help, invitations, party notices. Class `r_PartyPlay`; the rules are at the top |
 | `S/client.ws` | Witcher Online's core: players, menus, chat, party, trading, settings |
 | `S/remotePlayer.ws` | Another player's character: movement, fights, signs, horse, boat |
@@ -38,8 +39,9 @@ In `coopEnemies.ws`: `CoopVersion()` (9817, the version players compare), `COOP_
 | `hz` | anyone | the horse left behind, effects on the player, mod version | `SendParkedHorse`, 4548 |
 | `pt` | anyone | bombs and bolts | `SendThrows`, 5368 |
 | `ps` | anyone | own party, difficulty, fall, whom one helps or invites, party dissolved | `SendState` in `partyPlay.ws` |
+| `dp` | member | the answer it picked in a dialogue, for the leader's game to take | `SendAsk` in `dialogPicks.ws` |
 
-The server accepts 24 channels per player (`MAX_COOP_CHANNELS`; 16 before `fi`); these are 16. A new one also goes in this table.
+The server accepts 24 channels per player (`MAX_COOP_CHANNELS`; 16 before `fi`); these are 17. A new one also goes in this table.
 
 ## Client (`client/`)
 

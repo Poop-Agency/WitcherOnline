@@ -889,6 +889,17 @@ class r_CoopEnemies
 
     private var partyPlay : r_PartyPlay;
     private var finishers : r_CoopFinishers;
+    private var dialogPicks : r_DialogPicks;
+
+    // answers picked by any player of the party (dialogPicks.ws)
+    public function GetDialogPicks() : r_DialogPicks
+    {
+        if(!dialogPicks)
+        {
+            dialogPicks = new r_DialogPicks in this;
+        }
+        return dialogPicks;
+    }
 
     public function GetFinishers() : r_CoopFinishers
     {
@@ -986,6 +997,7 @@ class r_CoopEnemies
         role = GetRole();
         CheckLeaderTravel(now, role);
         GetPartyPlay().Tick(now, role);
+        GetDialogPicks().Tick(now);
 
         if(role == 1)
         {
@@ -4553,6 +4565,10 @@ class r_CoopEnemies
         else if(WO_Str(0) == "ps")
         {
             GetPartyPlay().OnState(sender, count);
+        }
+        else if(WO_Str(0) == "dp")
+        {
+            GetDialogPicks().OnAsk(sender, count);
         }
     }
 

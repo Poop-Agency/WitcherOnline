@@ -1080,6 +1080,11 @@ function OnDialogChoicesSet(choices : array<SSceneChoice>, alternativeUI : bool)
 @wrapMethod(CR4HudModuleDialog)
 function OnDialogOptionAccepted(index : int)
 {
+    if(theGame.r_getMultiplayerClient().getCoopEnemies().GetDialogPicks().Holds(index))
+    {
+        return false;
+    }
+
     if(!theGame.r_getMultiplayerClient().isApplyingSyncedDialogChoice())
     {
         theGame.r_getMultiplayerClient().setLastDialog(index);

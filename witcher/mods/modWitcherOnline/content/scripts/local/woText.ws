@@ -124,6 +124,7 @@ function WO_Text(id : int) : string
         case 2111114293: return "Party invitation sent to";
         case 2111114294: return "Only the party leader can invite players.";
         case 2111114295: return "You disbanded the party.";
+        case 2111114296: return "picked an answer.";
         default: return GetLocStringById(id);
     }
 }
