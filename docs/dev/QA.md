@@ -13,10 +13,11 @@ judge the feel, and find what no scenario looked for.
 | Everything compiles | `build-windows.yml`, on each push | nothing |
 | Scripts compile | `compile.py <tag>` in `w3coop/` | Windows, the game |
 | One player and a scripted member | `run_test.py party_play` in `w3coop/`; reverse control `W3T_FALLS=off` | Windows, the game once |
-| Our features between two games | `run_test.py party_two` in `w3coop/`; reverse control `W3T_HELP=off` | Windows, the game twice |
+| Our features between two games | `run_test.py party_two` and `finisher_seen` in `w3coop/`; reverse controls `W3T_HELP=off`, `W3T_FINISHERS=off` | Windows, the game twice |
 | Co-op | `run_test.py <scenario>`, `run_suite.py` in `w3coop/` | Windows, the game twice, about 10.6 GB of graphics memory as measured by its author |
 
 Every scenario: [`w3coop/docs/testing.md`](../../w3coop/docs/testing.md).
+The whole suite, 2026-12-29: 62 of 67 scenarios pass; four depend on the save (#24), `ride_stall` comes and goes (#25).
 First runs with two copies: 2026-12-29 (#5), about 11 GB of memory for both games; the minimum left free was 4 GB out of 32.
 
 ## Rules for a test
