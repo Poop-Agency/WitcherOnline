@@ -25,7 +25,7 @@ from there or from the fork's history, and were not checked again.
 - **The leader's game names a monster's animation late as well as early** (#15): the `MV` move of a finisher arrives once it is over, and played on
   the copy it began again, on its feet. While something else drives a copy, its moves are ignored.
 - **`FinisherSlot` takes no animation on a living copy** (#15): neither directly nor through a sync instance. `NPC_ANIM_SLOT` does.
-- **The graphics driver can drop a game at its start** (`Device Removed Reason: 0x887a0020` in the crash report's `breadcrumbs.log`): seen twice in
+- **The graphics driver can drop a game at its start** (`Device Removed Reason: 0x887a0020` in the crash report's `breadcrumbs.log`): seen 6 times in
   a night of about a hundred starts. Not the mod: run it again.
 - **This build shows no text for a script error** (#3): it turns the mod off and goes on. `compile.py` says `MODS REFUSED`; find the line by emptying functions one
   at a time.

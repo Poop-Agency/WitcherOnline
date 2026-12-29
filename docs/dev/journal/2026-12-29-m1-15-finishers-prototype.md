@@ -10,6 +10,6 @@
   `mounted_fight` and `cutscene_wait` the monster stood idle, with the base mod as well. `compile.py` says when the game crashed, and starts it a second time.
 - **Not verified**: finishers landed by a member, a bad connection, three players, automatic finishers turned off in the options, a real fight.
 - **Failures**: the game crashed at its second start, 0xC0000005 at `witcher3.exe+2755965`: a function past 64 KB (#22). The copy got up halfway: the leader's game
-  names the finisher again as a move once it is over. The body flew 2 m off: it was killed before it was limp. Five times the graphics driver dropped a game
+  names the finisher again as a move once it is over. The body flew 2 m off: it was killed before it was limp. 6 times the graphics driver dropped a game
   (`0x887a0020`) at its start.
 - **Next**: the owner looks at it in a real fight; then members' own finishers, if wanted.
