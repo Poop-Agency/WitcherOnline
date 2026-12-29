@@ -374,7 +374,7 @@ function W3T_PlayDeathScreen() : bool
     var bot : W3T_Bot;
 
     bot = theGame.w3t_bot;
-    if(!bot || W3T_CurrentScenario() != "party_play")
+    if(!bot || (W3T_CurrentScenario() != "party_play" && W3T_CurrentScenario() != "party_two"))
     {
         return false;
     }

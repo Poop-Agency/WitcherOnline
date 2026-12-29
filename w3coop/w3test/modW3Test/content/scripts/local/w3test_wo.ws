@@ -864,6 +864,11 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
         return W3T_PartyPlay(bot, client);
     }
 
+    if(scenario == "party_two")
+    {
+        return W3T_PartyTwo(bot, client, players, W3T_GetEnv("W3T_ROLE") == "mover");
+    }
+
     if(scenario == "party_rules")
     {
         return W3T_PartyRules(bot, client, client.getCoopEnemies());
