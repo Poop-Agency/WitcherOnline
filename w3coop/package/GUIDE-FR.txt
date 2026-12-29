@@ -78,7 +78,8 @@ Si vous tombez, vous n'êtes pas mort :
 C'EST UNE VERSION D'ESSAI
 -------------------------
 Elle a été testée par des robots, avec deux jeux sur un seul PC. Deux personnes sur deux PC ne l'ont pas encore jouée.
-À trois ou quatre, rien n'est testé. Les coups de grâce d'un ami ne se voient pas encore chez les autres.
+À trois ou quatre, rien n'est testé. Les coups de grâce du chef se voient chez les autres ;
+ceux d'un ami, pas encore.
 
 À essayer pendant la soirée :
 [ ] se rejoindre, former le groupe, le quitter, le reformer
