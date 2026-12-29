@@ -46,3 +46,7 @@ find what no script looked for.
 ## D11 (2026-12-28, owner): what the original does better comes first
 "Take the fork, and take everything the original does better." The features come before three and four players, which replaces the order given in D4; each is still
 written for 4. The list is [INVENTORY.md](INVENTORY.md).
+
+## D12 (2026-12-29, owner): everyone sees the same thing
+"I just want us to play in co-op, all see the SAME thing and live the same experience." Between two pieces of work, the one that removes a difference between the
+players' screens comes first. No chat window: the party is on voice.

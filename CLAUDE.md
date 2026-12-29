@@ -30,6 +30,7 @@ decision goes there, with a line here if it shapes the rest.
 - **D1** the base is Emillock's fork, not the original: the original no longer publishes its scripts.
 - **D2** what we want from the original is written anew, never taken out of its compiled file.
 - **D3** co-op only: no duel, no arena. **D4** up to 4 players; 2 are validated first. **D11** the original's better features come before 3 and 4 players.
+- **D12** everyone sees the same thing: a difference between the players' screens comes first. No chat (voice).
 - **D5** an independent project: `upstream` is read-only, a useful fix is picked by hand.
 - **D6** one repository: the relay, package and tests are in `w3coop/`. **D7** repository in English, replies to the owner in French.
 - **D8** public repository, GPL-3.0, credits kept, no game file. **D9** the leader's world is the authority; everyone keeps

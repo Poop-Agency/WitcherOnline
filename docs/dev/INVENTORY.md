@@ -26,7 +26,6 @@ Written with them but **not tested at all**: word that a friend pauses the game 
 
 | Feature | What we have today | Size |
 |---|---|---|
-| Chat window (Enter), to the party or to one player | set phrases in the player menu, `chat` in the console, text over the head | medium, without the screen |
 | Player list with region and ping in the pause menu | `list` in the console | medium, without the screen |
 | Server and name chosen in the main menu | the Steam relay picks the server | small use for friends over Steam |
 | Guards and quest characters shared | people one can talk to are matched near a member | large |
@@ -39,6 +38,7 @@ Written with them but **not tested at all**: word that a friend pauses the game 
 | Feature | Why |
 |---|---|
 | Duels, arena | player against player (D3) |
+| Chat window | the party is always on voice (owner, 2026-12-29) |
 | Each player's packets only to those near | made for a public server; little to gain at 4, and the co-op relies on hearing everyone |
 | Loading a save forbidden in a party | our base survives a load (`save_reload` in its suite) |
 
