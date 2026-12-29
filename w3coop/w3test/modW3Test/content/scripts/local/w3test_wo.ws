@@ -864,6 +864,19 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
         return W3T_PartyPlay(bot, client);
     }
 
+    if(scenario == "finisher_seen")
+    {
+        if(ghosts < 1)
+        {
+            return false;
+        }
+        if(W3T_GetEnv("W3T_ROLE") == "mover")
+        {
+            return W3T_FinisherLeader(bot, client.getCoopEnemies(), players[0]);
+        }
+        return W3T_FinisherMember(bot, client, client.getCoopEnemies(), players[0]);
+    }
+
     if(scenario == "party_two")
     {
         return W3T_PartyTwo(bot, client, players, W3T_GetEnv("W3T_ROLE") == "mover");

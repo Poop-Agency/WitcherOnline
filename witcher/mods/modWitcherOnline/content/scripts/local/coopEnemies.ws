@@ -111,6 +111,7 @@ class r_CoopPuppet
     public var wound : name;        // the wound its monster came apart with in the leader's world
     public var woundAt : float;     // when that was heard of
     public var woundApplied : bool;
+    public var finishUntil : float;  // the leader's finisher plays on it until then, and it dies (0: none)
     public var spawned : bool;  // created here (destroyed on release) or a local twin (AI given back on release)
     public var aiId : int;
     public var target : Vector;
@@ -886,6 +887,17 @@ class r_CoopEnemies
     }
 
     private var partyPlay : r_PartyPlay;
+    private var finishers : r_CoopFinishers;
+
+    public function GetFinishers() : r_CoopFinishers
+    {
+        if(!finishers)
+        {
+            finishers = new r_CoopFinishers in this;
+        }
+        return finishers;
+    }
+
 
     // difficulty, falls, invitations and notices (partyPlay.ws)
     public function GetPartyPlay() : r_PartyPlay
@@ -1006,6 +1018,7 @@ class r_CoopEnemies
             SendNearPeople(now);
             SendDrops(now);
             SendWounds();
+            GetFinishers().Send(now, epoch);
             SendPing(now);
             SendPingEcho();
             LeaderFightState(now);
@@ -1166,8 +1179,15 @@ class r_CoopEnemies
             }
             if(e.deadAt < 0 && !e.npc.IsAlive())
             {
-                e.deadAt = now;
-                WatchDrop(e, now);
+                if(GetFinishers().HoldsDeath(e.npc, now))
+                {
+                    e.lastSeenAt = now;
+                }
+                else
+                {
+                    e.deadAt = now;
+                    WatchDrop(e, now);
+                }
             }
             WatchWound(e, now);
             // Charmed by this Geralt (Axii's puppet): it is hostile to nobody now, and the search that finds
@@ -4506,6 +4526,13 @@ class r_CoopEnemies
         {
             OnWounds(sender, count);
         }
+        else if(WO_Str(0) == "fi")
+        {
+            if(GetRole() == 2 && sender == leaderName && leaderEpoch != 0)
+            {
+                GetFinishers().OnFinisher(sender, count, leaderEpoch);
+            }
+        }
         else if(WO_Str(0) == "pg")
         {
             OnPing(sender, count);
@@ -6046,7 +6073,7 @@ class r_CoopEnemies
         if(hitSeq != p.hitSeq)
         {
             p.hitSeq = hitSeq;
-            if(p.alive && hitBy != "" && hitBy != theGame.r_getMultiplayerClient().getUsername())
+            if(p.alive && p.finishUntil <= 0 && hitBy != "" && hitBy != theGame.r_getMultiplayerClient().getUsername())
             {
                 MirrorHit(p, hitBy, hitReaction);
             }
@@ -6148,7 +6175,7 @@ class r_CoopEnemies
             p.hp = hp;
         }
 
-        if(!alive && p.alive)
+        if(!alive && p.alive && p.finishUntil <= 0)   // (a finisher ends by itself: UpdatePuppets)
         {
             KillPuppet(p);
         }
@@ -7477,6 +7504,20 @@ class r_CoopEnemies
                 continue;
             }
 
+            if(p.finishUntil > 0)
+            {
+                if(now < p.finishUntil)
+                {
+                    p.slotAnimAt = now;
+                    MovePuppet(p);
+                }
+                else
+                {
+                    EndFinisherOn(p);
+                }
+                continue;
+            }
+
             MovePuppet(p);
             DrivePuppetLocomotion(p);
             HearHit(p);
@@ -7857,6 +7898,54 @@ class r_CoopEnemies
         }
         applyingHostState = false;
         WatchBody(p);
+    }
+
+    // The victim's half of the leader's finisher on a copy (finishers.ws): nothing else moves it until that is over.
+    public function PlayFinisherOn(p : r_CoopPuppet, anim : string, length : float) : bool
+    {
+        var settings : SAnimatedComponentSlotAnimationSettings;
+        var comp : CAnimatedComponent;
+
+        comp = p.npc.GetRootAnimatedComponent();
+        if(!comp)
+        {
+            return false;
+        }
+        EndCatchUp(p);
+        settings.blendIn = 0.2;
+        settings.blendOut = 0.2;
+        if(!comp.PlaySlotAnimationAsync(WO_ToName(anim), attackSlot, settings))
+        {
+            return false;
+        }
+        if(p.aiId == 0)
+        {
+            p.aiId = ForceIdle(p.npc);
+        }
+        p.moveKind = "";
+        p.finishUntil = WO_Now() + MaxF(0.5, length - 0.25);   // before the slot lets go of the body and it stands up
+        return true;
+    }
+
+    // It is over: the body goes limp where the animation left it. A limb the animation cut is not cut again.
+    private function EndFinisherOn(p : r_CoopPuppet)
+    {
+        var dc : CDismembermentComponent;
+
+        p.finishUntil = 0;
+        dc = (CDismembermentComponent)p.npc.GetComponentByClassName('CDismembermentComponent');
+        if(dc)
+        {
+            if(dc.GetVisibleWoundName() != '')
+            {
+                p.woundApplied = true;
+            }
+        }
+        WO_PartyLog("FINISHER over on " + p.netId + ": " + BodyState(p.npc) + " wounded=" + p.woundApplied);
+        p.npc.SetKinematic(false);
+        p.npc.SetBehaviorVariable('Ragdoll_Weight', 1.0);
+        p.npc.RaiseForceEvent('Ragdoll');
+        KillPuppet(p);
     }
 
     // The copy is carried to its monster's position by a movement adjustment made afresh every tick, which also
