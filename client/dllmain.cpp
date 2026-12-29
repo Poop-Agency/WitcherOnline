@@ -303,10 +303,9 @@ static void SendUdpPacket(const std::string &packet, const char *label)
 
 static std::string BuildLocalPacketId()
 {
-	const int localPlayerId = g_localPlayerId.load();
-	if (localPlayerId > 0)
-		return std::to_string(localPlayerId) + "\t" + EscapeField(username);
-	return EscapeField(username);
+	// The id always goes along, 0 until the server has given one: the server takes digits in its place for an id,
+	// so a name like "2024" on its own was read as one.
+	return std::to_string(g_localPlayerId.load()) + "\t" + EscapeField(username);
 }
 
 static int g_movementSequence = static_cast<int>(((GetTickCount64() / 20ULL) % 1000000000ULL) + 1ULL);
