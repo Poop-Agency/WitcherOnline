@@ -32,3 +32,12 @@ def test_a_bot_that_failed_and_ended_the_session_is_quoted():
     assert run_test.cut_short(logs, "kill_loot") == "BotB: FAIL the copy left nothing"
     assert run_test.cut_short(logs, "scene_follow") == "not run (the session ended first)"
     assert run_test.cut_short({0: logs[0]}, "kill_loot") == "the session ended while it ran"
+
+
+def test_a_suite_that_ran_nothing_does_not_pass(monkeypatch, tmp_path):
+    """Without the duel board gwent_selftest is left out; asked for alone, that gave "0/0 passed" and exit code 0."""
+    monkeypatch.setattr(run_suite, "missing_test_build", lambda: [])
+    monkeypatch.setattr(run_suite, "BOARD", str(tmp_path / "none"))
+    monkeypatch.setattr(run_suite, "WORK", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["run_suite.py", "gwent_selftest"])
+    assert run_suite.main() == 1

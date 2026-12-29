@@ -134,6 +134,10 @@ def install(a):
                     wanted[rel] = os.path.join(dp, f)
                 elif why == "drop":
                     unwanted.add(rel)
+    # a source that is not there was passed over, and the copy an earlier deploy had put in the game was then removed
+    missing = [src for src, rel_root in pairs if not os.path.exists(src) and norm(rel_root) not in wanted]
+    if missing:
+        sys.exit(f"not there (not built?): {', '.join(missing)}. Nothing was installed.")
     # a clone without Git LFS holds 130-byte pointers instead of the bundles: with one in the DLC the game loads for ever
     for src in wanted.values():
         with open(src, "rb") as f:

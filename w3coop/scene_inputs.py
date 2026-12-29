@@ -17,8 +17,7 @@ import os
 import struct
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "WitcherOnline", "gwent",
-                                "build"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gwent", "build"))
 from pathlib import Path  # noqa: E402
 
 import bundle  # noqa: E402
