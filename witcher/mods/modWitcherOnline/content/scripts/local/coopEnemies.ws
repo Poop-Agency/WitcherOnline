@@ -71,6 +71,14 @@ class r_CoopHostEnemy
     public var graphEndType : int;     // the end phase's attack type (some pick it by the target's side or distance)
     public var graphPoses : int;       // tests: its poses logged so far (LP)
     public var stride : r_CoopStride;
+    public var finishBy : string;    // held for this member's finisher: it dies when that is over ("": not held)
+    public var finishAt : float;     // since when
+    public var finishStart : float;  // the finisher plays on it since then (0: not yet)
+    public var finishLength : float;
+    public var finishLimpAt : float; // it has gone limp (0: not yet)
+    public var finishAi : int;
+    public var finishPos : Vector;   // where the member's copy stands, and how it is turned
+    public var finishYaw : float;
 }
 
 // a monster of the leader's that died: what it left to loot, on its way to the members
@@ -112,7 +120,9 @@ class r_CoopPuppet
     public var woundAt : float;     // when that was heard of
     public var woundApplied : bool;
     public var finishLimp : bool;    // ...and it has gone limp: it dies once its animation has no hold on it
-    public var finishUntil : float;  // the leader's finisher plays on it until then, and it dies (0: none)
+    public var finishUntil : float;  // another player's finisher plays on it until then, and it dies (0: none)
+    public var finishSeq : int;      // this player's last hit on it that could end in a finisher, and when (0: none)
+    public var finishAskedAt : float;
     public var spawned : bool;  // created here (destroyed on release) or a local twin (AI given back on release)
     public var aiId : int;
     public var target : Vector;
@@ -376,6 +386,7 @@ class r_CoopHit
     public var effects : array<int>;  // what the hit applies (burning, knockdown, ...), applied by the leader
     public var lengths : array<float>;  // ...how long, for one put on without a hit (0: the game's own length)
     public var reaction : int;            // its hit reaction (EHitReactionType: a damage tick has none)
+    public var finish : bool;             // if it kills, this player can make a finisher of it (finishers.ws)
 }
 
 // a leader monster's hit on a member's ghost: raw damage before the ghost's own stats
@@ -1053,6 +1064,8 @@ class r_CoopEnemies
             SendDrops(now);
             SendWounds();
             GetFinishers().Send(now, epoch);
+            GetFinishers().SendGrants(now, epoch);
+            UpdateHeld(now);
             SendPing(now);
             SendPingEcho();
             LeaderFightState(now);
@@ -1061,6 +1074,7 @@ class r_CoopEnemies
         }
         else if(wasHost)
         {
+            KillAllHeld();   // (nobody would let them go after this)
             DropFightState();
             hostEnemies.Clear();
             hurts.Clear();
@@ -1103,6 +1117,7 @@ class r_CoopEnemies
                 UpdatePuppets(now);
             }
             WatchBodies(now);
+            GetFinishers().MemberTick(now, leaderEpoch);
             ApplyDueHurts(now);
             SendHits(now);
             SendPing(now);
@@ -1232,6 +1247,10 @@ class r_CoopEnemies
             {
                 e.lastSeenAt = now;
                 charmedShared += 1;
+            }
+            if(e.finishBy != "")
+            {
+                e.lastSeenAt = now;   // idle, so hostile to nobody: it stays here until it is killed
             }
             // 60 snapshots of "it is dead" (about 2 s of a normal fight) instead of 4 s of clock: no tick runs
             // while this game is in a scene, and a death retired meanwhile was never told to anyone. The 30 s is
@@ -2023,6 +2042,7 @@ class r_CoopEnemies
         var lengths : array<float>;
         var piece : string;
         var n, i, j, idx, seq, effectCount, reaction : int;
+        var finish : bool;
 
         client = theGame.r_getMultiplayerClient();
         if(count < 6 || WO_Str(1) != client.getUsername() || StringToInt(WO_Str(2), 0) != epoch || !IsMyPartyMember(sender))
@@ -2046,12 +2066,17 @@ class r_CoopEnemies
             effects.Clear();
             lengths.Clear();
             reaction = -1;
+            finish = false;
             for(j = 0; j < effectCount && idx + 4 + j < count; j += 1)
             {
                 piece = WO_Str(idx + 4 + j);
                 if(StrBeginsWith(piece, "r:"))
                 {
                     reaction = StringToInt(StrAfterFirst(piece, ":"), 0);
+                }
+                else if(StrBeginsWith(piece, "f:"))
+                {
+                    finish = true;
                 }
                 else if(StrFindFirst(piece, ":") >= 0)
                 {
@@ -2066,8 +2091,19 @@ class r_CoopEnemies
             }
             if(seq > ack.lastSeq)
             {
-                ApplyHit(sender, StringToInt(WO_Str(idx + 1), 0), StringToFloat(WO_Str(idx + 2), 0), effects, lengths, reaction);
                 ack.lastSeq = seq;
+                if(finish)
+                {
+                    finish = HoldForFinisher(sender, StringToInt(WO_Str(idx + 1), 0), StringToFloat(WO_Str(idx + 2), 0));
+                }
+                if(finish)
+                {
+                    GetFinishers().Grant(sender, seq, StringToInt(WO_Str(idx + 1), 0));
+                }
+                else
+                {
+                    ApplyHit(sender, StringToInt(WO_Str(idx + 1), 0), StringToFloat(WO_Str(idx + 2), 0), effects, lengths, reaction);
+                }
             }
             idx += 4 + effectCount;
         }
@@ -2085,6 +2121,11 @@ class r_CoopEnemies
         if(!e || !e.npc || !e.npc.IsAlive() || (frac <= 0 && effects.Size() == 0))
         {
             return;
+        }
+
+        if(e.finishBy != "")
+        {
+            return;   // dying already, by a member's finisher
         }
 
         attacker = GhostOf(sender);
@@ -2153,6 +2194,215 @@ class r_CoopEnemies
             }
         }
         hitsApplied += 1;
+    }
+
+    // A member's blow that kills, and that the member can make a finisher of: the monster is not killed yet. It stands
+    // where it is, out of reach, until the member's finisher is over (UpdateHeld). False: the blow is a plain one.
+    private function HoldForFinisher(sender : string, netId : int, frac : float) : bool
+    {
+        var e : r_CoopHostEnemy;
+        var ghost : CActor;
+
+        e = FindHostEnemy(netId);
+        ghost = GhostOf(sender);
+        if(!GetFinishers().on || !e || !ghost)
+        {
+            return false;
+        }
+        if(!e.npc || e.finishBy != "")
+        {
+            return false;
+        }
+        if(!e.npc.IsAlive() || !e.npc.IsHuman() || e.npc.IsWoman() || e.npc.IsImmortal() || e.npc.IsInvulnerable()
+            || e.npc.WillBeUnconscious() || e.npc.HasAbility('DisableFinishers') || e.npc == thePlayer.GetFinisherVictim())
+        {
+            return false;
+        }
+        if(e.npc.HasBuff(EET_Knockdown) || e.npc.HasBuff(EET_HeavyKnockdown) || e.npc.HasBuff(EET_Ragdoll) || e.npc.HasBuff(EET_Frozen))
+        {
+            return false;
+        }
+        if(MinF(frac, 1) * e.npc.GetMaxHealth() < e.npc.GetHealth()
+            || VecDistance(ghost.GetWorldPosition(), e.npc.GetWorldPosition()) > 5)
+        {
+            return false;
+        }
+        e.finishBy = sender;
+        e.finishAt = WO_Now();
+        e.finishStart = 0;
+        e.finishLimpAt = 0;
+        e.finishAi = ForceIdle(e.npc);
+        e.npc.SetImmortalityMode(AIM_Invulnerable, AIC_SyncedAnim);
+        return true;
+    }
+
+    // the member's finisher has begun: the victim's half of it on the real monster
+    public function PlayFinisherOnHeld(sender : string, netId : int, anim : string, length : float) : bool
+    {
+        var settings : SAnimatedComponentSlotAnimationSettings;
+        var e : r_CoopHostEnemy;
+
+        e = FindHostEnemy(netId);
+        if(!e)
+        {
+            return false;
+        }
+        if(e.finishBy != sender || e.finishStart > 0 || !e.npc)
+        {
+            return false;
+        }
+        settings.blendIn = 0.2;
+        settings.blendOut = 0.2;
+        e.npc.SetKinematic(true);
+        if(!e.npc.GetRootAnimatedComponent().PlaySlotAnimationAsync(WO_ToName(anim), attackSlot, settings))
+        {
+            e.npc.SetKinematic(false);
+            return false;
+        }
+        e.finishStart = WO_Now();
+        e.finishLength = length;
+        return true;
+    }
+
+    // How the member's copy fares: where it stands, the limb it lost, whether it has gone limp. The member's body decides.
+    public function FollowHeld(sender : string, netId : int, pos : Vector, yaw : float, wound : string, limp : bool)
+    {
+        var e : r_CoopHostEnemy;
+        var w : name;
+
+        e = FindHostEnemy(netId);
+        if(!e)
+        {
+            return;
+        }
+        if(e.finishBy != sender || e.finishStart == 0 || !e.npc)
+        {
+            return;
+        }
+        e.finishPos = pos;
+        e.finishYaw = yaw;
+        if(wound != "-" && e.wound == '')
+        {
+            w = WO_ToName(wound);
+            if(e.npc.IsWoundDefined(w))
+            {
+                e.npc.SetWound(w, true, true, true, true, e.npc.GetWorldPosition() - thePlayer.GetWorldPosition(), 0);
+            }
+            e.lastHitAt = WO_Now();   // WatchWound looks at a living one only just after a hit
+        }
+        if(limp)
+        {
+            DropHeld(e);
+        }
+    }
+
+    // limp first and dead after, as on the members' screens (EndFinisherOn)
+    private function DropHeld(e : r_CoopHostEnemy)
+    {
+        if(e.finishLimpAt > 0)
+        {
+            return;
+        }
+        e.finishLimpAt = WO_Now();
+        e.npc.SetKinematic(false);
+        e.npc.SetBehaviorVariable('Ragdoll_Weight', 1.0);
+        e.npc.RaiseForceEvent('Ragdoll');
+    }
+
+    // Every monster held is killed: when its finisher is over, or after a second without one (the member was hit, walked
+    // off or left).
+    private function UpdateHeld(now : float)
+    {
+        var e : r_CoopHostEnemy;
+        var i : int;
+
+        for(i = 0; i < hostEnemies.Size(); i += 1)
+        {
+            e = hostEnemies[i];
+            if(e.finishBy != "" && e.npc)
+            {
+                if(!e.npc.IsAlive())
+                {
+                    e.finishBy = "";
+                }
+                else if(e.finishStart == 0)
+                {
+                    if(now - e.finishAt > WO_FINISHER_WAIT())
+                    {
+                        GetFinishers().expired += 1;
+                        KillHeld(e);
+                    }
+                }
+                else if(e.finishLimpAt == 0)
+                {
+                    if(now - e.finishStart > e.finishLength - 0.25)
+                    {
+                        DropHeld(e);
+                    }
+                    else
+                    {
+                        SlideHeld(e);
+                    }
+                }
+                else if(now - e.finishLimpAt > 0.3 || (e.npc.IsRagdolled() && now - e.finishLimpAt > 0.1))
+                {
+                    KillHeld(e);
+                }
+            }
+        }
+    }
+
+    private function KillAllHeld()
+    {
+        var i : int;
+
+        for(i = 0; i < hostEnemies.Size(); i += 1)
+        {
+            if(hostEnemies[i].finishBy != "" && hostEnemies[i].npc)
+            {
+                KillHeld(hostEnemies[i]);
+            }
+        }
+    }
+
+    private function SlideHeld(e : r_CoopHostEnemy)
+    {
+        var adjustor : CMovementAdjustor;
+        var ticket : SMovementAdjustmentRequestTicket;
+        var dist : float;
+
+        dist = VecDistance(e.finishPos, e.npc.GetWorldPosition());
+        if(dist > 3 || (dist < 0.1 && AbsF(AngleDistance(e.finishYaw, e.npc.GetHeading())) < 3))
+        {
+            return;
+        }
+        adjustor = e.npc.GetMovingAgentComponent().GetMovementAdjustor();
+        adjustor.Cancel(adjustor.GetRequest('w3coop_held'));
+        ticket = adjustor.CreateNewRequest('w3coop_held');
+        adjustor.AdjustmentDuration(ticket, 0.15);
+        adjustor.AdjustLocationVertically(ticket, true);
+        adjustor.ScaleAnimationLocationVertically(ticket, true);
+        adjustor.RotateTo(ticket, e.finishYaw);
+        adjustor.SlideTo(ticket, e.finishPos);
+    }
+
+    // the member's blow at last, so that its death is the member's kill as any other
+    private function KillHeld(e : r_CoopHostEnemy)
+    {
+        var none : array<int>;
+        var lengths : array<float>;
+        var by : string;
+
+        by = e.finishBy;
+        e.finishBy = "";
+        e.npc.GetMovingAgentComponent().GetMovementAdjustor().CancelByName('w3coop_held');
+        e.npc.CancelAIBehavior(e.finishAi);
+        e.npc.SetImmortalityMode(AIM_None, AIC_SyncedAnim);
+        ApplyHit(by, e.netId, 1, none, lengths, (int)EHRT_None);
+        if(e.npc.IsAlive())
+        {
+            e.npc.Kill('W3Coop', true);
+        }
     }
 
     private function IsMyPartyMember(user : string) : bool
@@ -4570,9 +4820,23 @@ class r_CoopEnemies
         }
         else if(WO_Str(0) == "fi")
         {
+            if(GetRole() == 1)
+            {
+                if(IsMyPartyMember(sender))
+                {
+                    GetFinishers().OnFinisher(sender, count, epoch);
+                }
+            }
+            else if(GetRole() == 2 && leaderEpoch != 0)
+            {
+                GetFinishers().OnFinisher(sender, count, leaderEpoch);   // (the leader's number: its party, whoever sends)
+            }
+        }
+        else if(WO_Str(0) == "fa")
+        {
             if(GetRole() == 2 && sender == leaderName && leaderEpoch != 0)
             {
-                GetFinishers().OnFinisher(sender, count, leaderEpoch);
+                GetFinishers().OnGrants(count, leaderEpoch);
             }
         }
         else if(WO_Str(0) == "pg")
@@ -7974,7 +8238,71 @@ class r_CoopEnemies
         WatchBody(p);
     }
 
-    // The victim's half of the leader's finisher on a copy (finishers.ws): nothing else moves it until that is over.
+    // This player's own finisher on a copy, agreed by the leader: from here on it is the game's own, as on any man it
+    // kills with one (damageManagerProcessor, ProcessActionReaction). The pairing follows (finishers.ws, MemberTick).
+    public function BeginOwnFinisher(p : r_CoopPuppet)
+    {
+        p.alive = false;
+        p.killedAt = WO_Now();
+        p.woundApplied = true;   // its animation cuts the limb here
+        puppetsKilled += 1;
+        killsCredited += 1;
+        StopSlotAttack(p);
+        ClearSlotAnim(p);
+        StopSliding(p);
+        if(p.animAiId != 0)
+        {
+            p.npc.CancelAIBehavior(p.animAiId);
+            p.animAiId = 0;
+        }
+        if(p.aiId != 0)
+        {
+            p.npc.CancelAIBehavior(p.aiId);
+            p.aiId = 0;
+        }
+        applyingHostState = true;
+        p.npc.Kill('Finisher', true, thePlayer);
+        applyingHostState = false;
+        thePlayer.SetFinisherVictim(p.npc);
+        thePlayer.CleanCombatActionBuffer();
+        thePlayer.OnBlockAllCombatTickets(true);
+        p.npc.AddAbility('ForceFinisher', false);
+        p.npc.SignalGameplayEvent('ForceFinisher');
+        WatchBody(p);
+    }
+
+    // when a body's moment to fall begins: a finisher holds it up long after its death
+    public function BodyFallsAt(npc : CActor, at : float)
+    {
+        var i : int;
+
+        for(i = 0; i < bodies.Size(); i += 1)
+        {
+            if(bodies[i].npc == npc)
+            {
+                bodies[i].killedAt = at;
+            }
+        }
+    }
+
+    public function PuppetNetIdOf(npc : CNewNPC) : int
+    {
+        var p : r_CoopPuppet;
+
+        p = FindPuppetByNpc(npc);
+        if(p)
+        {
+            return p.netId;
+        }
+        return 0;
+    }
+
+    public function GetSession() : int
+    {
+        return session;
+    }
+
+    // The victim's half of another player's finisher on a copy (finishers.ws): nothing else moves it until that is over.
     public function PlayFinisherOn(p : r_CoopPuppet, anim : string, length : float) : bool
     {
         var settings : SAnimatedComponentSlotAnimationSettings;
@@ -8351,6 +8679,15 @@ class r_CoopEnemies
         hit.frac = MinF(1, dmg / maxHp);
         hit.reaction = (int)action.GetHitReactionType();
         lastHitFrac = hit.frac;
+        if(action.IsActionMelee() && GetFinishers().on)
+        {
+            if(WO_MayFinish(npc))
+            {
+                hit.finish = true;
+                p.finishSeq = hit.seq;
+                p.finishAskedAt = WO_Now();
+            }
+        }
         if(action.IsActionMelee())
         {
             meleeHitsSent += 1;
@@ -8533,7 +8870,14 @@ class r_CoopEnemies
         for(i = 0; i < pendingHits.Size(); i += 1)
         {
             text += " " + pendingHits[i].seq + " " + pendingHits[i].netId + " " + FloatToStringPrec(pendingHits[i].frac, 4);
-            text += " " + (pendingHits[i].effects.Size() + 1) + " r:" + pendingHits[i].reaction;
+            if(pendingHits[i].finish)
+            {
+                text += " " + (pendingHits[i].effects.Size() + 2) + " r:" + pendingHits[i].reaction + " f:1";
+            }
+            else
+            {
+                text += " " + (pendingHits[i].effects.Size() + 1) + " r:" + pendingHits[i].reaction;
+            }
             for(j = 0; j < pendingHits[i].effects.Size(); j += 1)
             {
                 text += " " + pendingHits[i].effects[j];
