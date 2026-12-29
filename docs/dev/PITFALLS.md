@@ -31,6 +31,9 @@ from there or from the fork's history, and were not checked again.
   at a time.
 - **A missing DLC bundle makes a save load for ever** (#5): black window, one core busy, no message. Cause met: a clone without Git LFS holds 130-byte pointers.
   `deploy.py` refuses them; run `git lfs pull`.
+- **An old Visual C++ library closes the game at start with 0.8.0 and older** (#43): 0xC0000005 in `msvcp140.dll`, no message, no mod log. Seen with 14.28 (2020) under Proton.
+  Install the current Visual C++ Redistributable (x64); under Proton, `WINEDLLOVERRIDES="dinput8=n,b;msvcp140=b,n"`.
+- **Under Proton the mod's loader is ignored** unless the game's launch options hold `WINEDLLOVERRIDES="dinput8=n,b"` (#43).
 
 ## WitcherScript
 - **`state` is a keyword**, and a function may not add to a field through two objects (`theGame.x.y.n += 1` was refused): take a local variable.
