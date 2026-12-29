@@ -6,7 +6,11 @@ import ctypes
 import os
 import re
 import uuid
-import winreg
+
+try:
+    import winreg
+except ImportError:
+    winreg = None   # not Windows: only the package can be built there (W3C_ROOT, and W3_GAME_DIR for scene_inputs.py)
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 WO = os.path.dirname(TOOLS)
@@ -18,6 +22,8 @@ WORK = os.path.normpath(os.environ.get("W3C_WORK") or os.path.join(ROOT, "work")
 
 def _steam_game_dir():
     """Finds The Witcher 3 (app 292030) through Steam's library folders."""
+    if winreg is None:
+        return None
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
             steam = winreg.QueryValueEx(key, "SteamPath")[0]
@@ -35,6 +41,8 @@ def _steam_game_dir():
 
 def _documents():
     """The user's Documents folder (follows OneDrive/folder redirection)."""
+    if winreg is None:
+        return os.path.expanduser("~/Documents")
     folder = uuid.UUID("{FDD39AD0-238F-46AF-ADB4-6C85480369C7}")
     guid = (ctypes.c_byte * 16).from_buffer_copy(folder.bytes_le)
     path = ctypes.c_wchar_p()

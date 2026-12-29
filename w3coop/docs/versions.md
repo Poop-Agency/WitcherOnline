@@ -9,7 +9,9 @@ published, and that file changes at no other time.
 
 ## Not released yet
 
-Nothing yet.
+**0.8.0**, a test package for the first evening on two PCs (#33). Everyone needs it: 0.7.2 and 0.8.0 work together only in part, and warn each
+other now that the number differs. Since 0.7.2: a fallen player is helped up instead of dying, the leader's difficulty is everyone's, invitations
+and dissolving the party, anyone picks the dialogue answer, a conversation is the whole party's whoever starts it, and the leader's finishers are seen.
 
 ## New in v0.7.2
 

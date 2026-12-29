@@ -35,6 +35,12 @@ python package\build_package.py 0.4.0
 `relay\build.cmd` also builds and runs the relay helpers' own tests (`tests\test_relay_xml.cpp`,
 `tests\test_port_arg.cpp`), so a broken helper fails the build instead of going unnoticed.
 
+## The package without building anything
+
+`build_package.py` also runs on Linux (WSL). From a clean clone of `main`: the asset bundles (`git lfs pull`), the `native` and `server`
+artifacts of that commit's build unpacked at the root, `<root>/deps/ultimate-asi-loader-9.7.4` and `<root>/work/scene_inputs.txt`
+(`scene_inputs.py`, on the PC with the game), then `W3C_ROOT=<root> python3 w3coop/package/build_package.py <version>`.
+
 ## Publishing a version
 
 1. Set `CoopVersion()` in `coopEnemies.ws` to the new version (`build_package.py` refuses to build until the

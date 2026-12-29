@@ -60,3 +60,19 @@ def test_a_build_older_than_its_source_is_named(tmp_path):
     os.utime(code, (2500, 2500))
     assert build_package.older_than(str(built), str(source)) == str(code)
     assert build_package.older_than(str(tmp_path / "missing.jar"), str(source))
+
+
+def test_a_git_lfs_pointer_is_found(tmp_path):
+    (tmp_path / "content").mkdir()
+    pointer, bundle = tmp_path / "content" / "blob0.bundle", tmp_path / "content" / "buffers0.bundle"
+    pointer.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 1\n")
+    bundle.write_bytes(b"POTATO70" + bytes(64))
+    assert build_package.lfs_pointers(str(tmp_path)) == [str(pointer)]
+
+
+def test_the_guides_open_in_notepad(tmp_path):
+    for name in ("README.txt", "GUIDE.txt", "GUIDE-FR.txt"):
+        out = tmp_path / name
+        build_package.text_for_players(os.path.join(HERE, "package", name), str(out))
+        data = out.read_bytes()
+        assert data.startswith(b"\xef\xbb\xbf") and data.count(b"\n") == data.count(b"\r\n") > 0

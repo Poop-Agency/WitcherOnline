@@ -1,0 +1,92 @@
+THE WITCHER 3 À PLUSIEURS : LE GUIDE
+====================================
+
+Un joueur est le CHEF : c'est son monde qui compte (monstres, quêtes, difficulté).
+Chacun garde son propre Geralt et sa propre sauvegarde.
+
+
+1. AVANT (chacun)
+-----------------
+- The Witcher 3 Remastered sur Steam, à jour, et Steam ouvert.
+- Être amis sur Steam.
+- Copier ses sauvegardes ailleurs, par sécurité : Documents\The Witcher 3\gamesaves
+- Partir du même moment de l'histoire. Sinon, certaines discussions ne se partagent pas.
+- Mettre le jeu dans la même langue.
+- Pour celui qui héberge seulement : installer Java 21 ou plus, https://adoptium.net
+
+
+2. INSTALLER (chacun, avec le même fichier zip)
+-----------------------------------------------
+1. Fermer le jeu.
+2. Steam : clic droit sur The Witcher 3 > Gérer > Parcourir les fichiers locaux.
+3. Copier dans ce dossier tout le contenu du zip (bin, dlc, mods, W3Coop).
+   Si Windows demande, accepter de remplacer les fichiers.
+4. Pas de mod "Custom Player Characters", "Chill Out" ni "Fast travel from anywhere" en même temps.
+
+
+3. JOUER
+--------
+1. L'hôte ouvre       bin\w3coop\Host co-op.cmd
+   Il tape son nom, puis invite ses amis dans la fenêtre Steam.
+2. Les autres ouvrent bin\w3coop\Join co-op.cmd
+   Ils tapent leur nom. La partie de l'hôte est trouvée toute seule.
+   Noms : 2 à 16 lettres sans accent, chiffres ou _, et chacun un nom différent.
+3. Laisser ces fenêtres ouvertes pendant toute la partie.
+   Steam affiche "Spacewar" : c'est normal, et il n'y a rien à acheter.
+4. Chacun lance The Witcher 3 depuis Steam et charge sa sauvegarde.
+5. Se retrouver dans la même région, au même endroit.
+6. Les amis vont voir le chef, appuient sur la touche d'interaction, puis répondent "Oui"
+   à "Join ...'s party?". Le mod affiche ses messages en anglais.
+   Pour quitter le groupe : même geste, "Non" à l'échange, puis "Oui" à "Leave ...'s party?".
+
+
+4. CE QUI EST PARTAGÉ
+---------------------
+- Les monstres : vous combattez les mêmes. Restez à moins de 60 m du chef.
+- Les discussions : quand l'un de vous parle à quelqu'un, les joueurs proches y entrent aussi.
+  N'importe qui choisit la réponse, et la première compte pour tous.
+- Les cinématiques, les quêtes et leurs récompenses.
+- La difficulté : celle du chef.
+- Les marchands, les artisans et le contenu des sacs restent à chacun.
+
+Si vous tombez, vous n'êtes pas mort :
+- un ami reste à côté de vous 3 secondes et vous relève avec la moitié de la vie ;
+- seul, vous vous relevez après 30 secondes avec un quart de la vie ;
+- si tout le monde tombe, vous repartez après 5 secondes, pour 10 % de vos couronnes (500 au plus).
+
+
+5. EN CAS DE PROBLÈME
+---------------------
+- "Steam is not running" : ouvrir Steam, puis relancer la fenêtre.
+- "Looking for a friend" qui dure : la fenêtre de l'hôte doit être ouverte, et vous devez être amis sur Steam.
+- "Hosting needs Java" : installer Java 21, puis relancer.
+- Message sur la version ("plays W3Coop ...") : vous n'avez pas le même zip. Réinstallez le même.
+- "Script Compilation Errors" au démarrage : un autre mod gêne. Le retirer.
+- Vous ne vous voyez pas : même région ? les deux fenêtres ouvertes ? des noms différents ?
+- Un bug : noter l'heure, ce que chacun a vu, et qui était le chef. Fermer le jeu et garder ces deux fichiers
+  AVANT de le relancer :
+      bin\WitcherOnline\WitcherOnline.log
+      bin\x64_dx12\WitcherNativeBridge.log
+
+
+6. ARRÊTER, OU TOUT ENLEVER
+---------------------------
+- Arrêter : sauvegarder, quitter le jeu, puis fermer la fenêtre. L'hôte ferme en dernier.
+- Pour enlever le mod : la liste des fichiers à supprimer est dans README.txt, partie "Uninstall".
+
+
+C'EST UNE VERSION D'ESSAI
+-------------------------
+Elle a été testée par des robots, avec deux jeux sur un seul PC. Deux personnes sur deux PC ne l'ont pas encore jouée.
+À trois ou quatre, rien n'est testé. Les coups de grâce d'un ami ne se voient pas encore chez les autres.
+
+À essayer pendant la soirée :
+[ ] se rejoindre, former le groupe, le quitter, le reformer
+[ ] un combat contre plusieurs monstres, un nid, un boss
+[ ] fouiller le même monstre, chacun de son côté
+[ ] une quête du début à la fin, avec ses discussions et sa récompense
+[ ] parler à quelqu'un : une fois le chef, une fois l'ami
+[ ] tomber et se faire relever
+[ ] voyager vite, et changer de région
+[ ] le chef recharge une sauvegarde
+[ ] le cheval et le bateau
