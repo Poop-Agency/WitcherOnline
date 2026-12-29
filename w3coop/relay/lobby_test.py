@@ -1,5 +1,5 @@
 # Game-free tests of w3relay over the mock Steam DLL: "Join" passes over a friend whose Spacewar lobby is another
-# game's, and closing the host's window tells the friends at once. Prints RESULT: PASS/FAIL.
+# game's, or a lobby its host has left, and closing the host's window tells the friends at once. Prints RESULT: PASS/FAIL.
 # Usage: lobby_test.py [path of another w3relay.exe]
 import ctypes
 import os
@@ -65,6 +65,21 @@ def passes_over_other_games(root):
     return took is not None
 
 
+def passes_over_a_lobby_without_its_host(root):
+    mock_dir = os.path.join(root, "mocksteam")
+    os.makedirs(mock_dir)
+    # 1001 hosted this lobby and crashed: Steam gave it to 1000, a friend who had joined, first in the friend list
+    write(mock_dir, {"user_1000.port": "1", "user_1000.name": "Stayed", "user_1000.game": "79", "lobby_79.owner": "1000",
+                     "lobby_79.members": "1000\n", "lobby_79.data_w3coop": "1", "lobby_79.data_host": "1001"})
+    host = start_relay(make_dir(root, "host"), mock_dir, 1002, "Host", ["host", "--server-port", "42030", "--no-invite"])
+    time.sleep(1)
+    join = start_relay(make_dir(root, "join"), mock_dir, 1003, "Friend", ["join", "--local-port", "42130"])
+    took = wait_for(root, "join", "Joined Host's game", 15)
+    stop(join, host)
+    print(f"past a lobby without its host: {'joined after %.1f s' % took if took is not None else 'NOT joined in 15 s'}")
+    return took is not None
+
+
 def window_of(pids):
     """The console window of one of these processes."""
     found = []
@@ -117,7 +132,7 @@ def closed_window_says_goodbye(root):
 
 def main():
     ok = True
-    for test in (passes_over_other_games, closed_window_says_goodbye):
+    for test in (passes_over_other_games, passes_over_a_lobby_without_its_host, closed_window_says_goodbye):
         root = tempfile.mkdtemp(prefix="w3relay-lobby-")
         try:
             ok = test(root) and ok
