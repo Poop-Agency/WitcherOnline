@@ -237,7 +237,7 @@ def main():
     if a.delay or a.jitter or a.loss:
         link = f" over a {a.delay}+{a.jitter} ms link with {a.loss}% loss"
     print(f"{label}: {passed}/{len(rows)} passed{link}")
-    return 0 if passed == len(rows) else 1
+    return 0 if rows and passed == len(rows) else 1   # nothing run is not a pass
 
 
 if __name__ == "__main__":

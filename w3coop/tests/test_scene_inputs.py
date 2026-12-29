@@ -16,14 +16,14 @@ MOVIE = r"movies\cutscenes\movie_player.w2scene"
 QUEST = (r"quests\part_2\quest_files\q206_berserkers\scenes"
          r"\q206_05_h01_02e_gp_geralt_on_massacre_corpse.w2scene")
 
-pytestmark = pytest.mark.skipif(not os.path.isdir(BUNDLES), reason="no game bundles to read")
-
 
 def inputs_for(path: str) -> list[str]:
     from pathlib import Path
 
     import bundle
 
+    if not os.path.isdir(BUNDLES):
+        pytest.skip("no game bundles to read")
     for name in ("blob.bundle", "startup.bundle", "bob.bundle", "ep1.bundle"):
         try:
             data = bundle.extract(Path(BUNDLES) / name, path)

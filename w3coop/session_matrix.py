@@ -28,7 +28,7 @@ END_CONTROL = "end"
 LABEL_RE = re.compile(r"^[A-Za-z0-9_.,+-]+$")
 
 # how a launch ended (run_test.launch): the run goes on in fresh games after "hung", "exited" and "unstarted"
-STOP_ENDS = ("owner", "timeout")
+STOP_ENDS = ("owner", "timeout", "noserver")
 
 
 @dataclass(frozen=True)
@@ -187,7 +187,7 @@ def retry_unstarted(index: int, retried: set[int]) -> bool:
 def next_launch(decided: int, total: int, end: str) -> int | None:
     """The entry the next launch starts with after a launch that ended with `end` (see run_test.launch) and
     `decided` entries decided so far, or None when the run is over: every entry decided, or a stop (the owner's
-    Documents changed, the run's own timeout). A failed entry is never retried; an entry that never started is
+    Documents changed, the run's own timeout, a server that does not start). A failed entry is never retried; an entry that never started is
     still undecided after its launch ("unstarted"), so the next launch starts with it again."""
     if decided >= total or end in STOP_ENDS:
         return None

@@ -123,6 +123,7 @@ def test_entry_state():
     (1, "done", 1),           # the games ended without being told to
     (1, "owner", None),       # the owner's Documents changed: stop
     (1, "timeout", None),     # the run's own timeout
+    (0, "noserver", None),    # the server did not start: it would not the next time either, and the run went on for ever
 ])
 def test_next_launch(decided, end, start):
     assert sm.next_launch(decided, 3, end) == start
