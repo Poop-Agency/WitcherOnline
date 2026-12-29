@@ -107,6 +107,22 @@ def largest_id(stack, port):
     print(f"PASS: a newcomer after the largest id was let in in {took:.2f} s", flush=True)
 
 
+def digit_names(stack, port):
+    """A name may be all digits, short enough for an id or not. The client sends id 0 with it until it has its own."""
+    for name in ("2024", "76561198000000"):
+        client = connect(stack, port)
+        got = []
+        deadline = time.monotonic() + 5
+        while not got:
+            check(time.monotonic() < deadline, f"nothing came back for a player named {name}")
+            client.send(f"COOP\t0\t{name}\ten\tdigits".encode())
+            if select.select([client], [], [], 0.1)[0]:
+                got = client.recv(65536).decode().split("\t")
+                got = got if got[-1] == "digits" else []
+        check(got[2] == name and int(got[1]) > 0, f"a player named {name} came back as {got}")
+    print("PASS: players whose names are all digits keep them", flush=True)
+
+
 def console(server, log):
     """A command given twice must not end the console: `list` still answers after it."""
     def say(line):
@@ -184,6 +200,7 @@ def main():
                   "rejoin did not restore the reserved username")
             print("PASS: new UDP endpoint, original player ID, all three players active", flush=True)
             same_name(stack, port)
+            digit_names(stack, port)
             largest_id(stack, port)
             console(server, log)
         finally:
