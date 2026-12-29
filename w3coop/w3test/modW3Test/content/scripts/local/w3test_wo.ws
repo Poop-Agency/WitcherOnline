@@ -1023,13 +1023,13 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
         return W3T_EnemySummonsMember(bot, client, client.getCoopEnemies(), players[0]);
     }
 
-    if(scenario == "dialog_talk")
+    if(scenario == "dialog_talk" || scenario == "dialog_shared")
     {
         if(players.Size() < 1)
         {
             return false;
         }
-        return W3T_TalkTwo(bot, client, players[0], W3T_GetEnv("W3T_ROLE") == "mover");
+        return W3T_TalkTwo(bot, client, players[0], W3T_GetEnv("W3T_ROLE") == "mover", scenario == "dialog_shared");
     }
 
     if(scenario == "dialog_pick")

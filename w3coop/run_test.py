@@ -31,11 +31,11 @@ GAME_ARGS = os.environ.get("W3T_GAME_ARGS", "-windowed -width 640 -height 360 -d
 
 
 # scenarios where the leader waits for the member to load and join before acting
-LONG_SCENARIOS = ("shared_enemy", "enemy_attacks", "handoff", "reactions", "twin_match", "quest_sync", "dialog_sync", "dialog_pick", "dialog_talk",
+LONG_SCENARIOS = ("shared_enemy", "enemy_attacks", "handoff", "reactions", "twin_match", "quest_sync", "dialog_sync", "dialog_pick", "dialog_talk", "dialog_shared",
                   "facts_sync", "party_rejoin", "save_reload", "server_restart", "quest_reward", "quest_far", "quest_side", "quest_graph", "scene_safe", "puppet_follow", "puppet_walk", "puppet_glide", "enemy_moves", "enemy_summons", "enemy_spells", "real_encounter",
                   "enemy_projectiles", "member_combat", "enemy_effects", "sign_visuals", "showcase", "attack_view", "member_death", "leader_death", "enemy_crowd", "enemy_sounds", "trade", "encounter_mismatch", "player_effects", "mounted_fight", "party_hud", "party_rules", "party_play", "party_two", "finisher_seen", "gwent_bet", "follow_travel", "party_invite", "puppet_timeout", "leader_stall", "player_menu", "clock_sync", "sign_anim", "sign_cast", "cutscene_wait", "npc_match", "quest_behind", "kill_loot", "kill_quiet", "igni_damage", "pause_still", "leader_bolt", "leader_aim", "ride_along", "ride_broken", "rider_sync", "ride_stall", "gwent_vanilla", "gwent_selftest", "gwent_duel")
 # scenarios whose bots have to act oftener than once a second: their default W3T_TICK (an explicit one wins)
-SCENARIO_TICK = {"ride_stall": "0.25", "party_rules": "0.05", "party_play": "0.25", "party_two": "0.25", "finisher_seen": "0.1", "dialog_pick": "0.25", "dialog_talk": "0.25"}   # (party_rules: both act in the same instant)
+SCENARIO_TICK = {"ride_stall": "0.25", "party_rules": "0.05", "party_play": "0.25", "party_two": "0.25", "finisher_seen": "0.1", "dialog_pick": "0.25", "dialog_talk": "0.25", "dialog_shared": "0.25"}   # (party_rules: both act in the same instant)
 # scenarios for one game (no co-op): their default --bots
 SINGLE_BOT_SCENARIOS = ("gwent_vanilla", "gwent_selftest", "quest_probe", "talk_probe", "party_play")
 

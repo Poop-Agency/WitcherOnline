@@ -1095,6 +1095,29 @@ function OnDialogOptionAccepted(index : int)
     theGame.r_getMultiplayerClient().clearActiveDialogChoices();
 }
 
+// whom the player speaks to, for the friends who are to hear it too (coopEnemies.ws, FollowTalk)
+@wrapMethod(CNewNPC)
+function OnInteraction(actionName : string, activator : CEntity)
+{
+    if(actionName == "Talk" && activator == thePlayer)
+    {
+        theGame.r_getMultiplayerClient().getCoopEnemies().OnTalk(this);
+    }
+
+    return wrappedMethod(actionName, activator);
+}
+
+@wrapMethod(W3MerchantNPC)
+function OnInteraction(actionName : string, activator : CEntity)
+{
+    if(actionName == "Talk" && activator == thePlayer)
+    {
+        theGame.r_getMultiplayerClient().getCoopEnemies().OnTalk(this);
+    }
+
+    return wrappedMethod(actionName, activator);
+}
+
 @wrapMethod(CStoryScenePlayer)
 function OnBlockingSceneStarted( scene: CStoryScene )
 {

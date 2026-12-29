@@ -539,6 +539,16 @@ class r_CoopEnemies
     private var followEndedAt : float;           // when the leader left the scene this game followed
     private var followedScene : string;          // the scene this game started by following, while it plays
     public var followSkips : int;                // skips sent to leave a followed scene the leader has left
+    // conversations (issue #29): whom the leader spoke to, and what became of it here
+    private var spokeTo : CNewNPC;
+    private var spokeAt : float;
+    private var followTag : string;              // the first tag of that person, their name and where they stood
+    private var followName : string;
+    private var followSpot : Vector;
+    private var followTalked : bool;             // this game has tried to speak to them
+    public var talksOn : bool;
+    default talksOn = true;
+    public var talksFollowed : int;
     public var sceneFollows : int;               // scenes this game started by following its leader
     public var sceneLines : int;                 // scene lines heard, before any of the checks below
     private var sceneLineAt : float;             // when this game last said what scene it is in
@@ -7406,6 +7416,11 @@ class r_CoopEnemies
     // within sharing range of the leader, in the same area
     private function LeaderNear() : bool
     {
+        return LeaderWithin(COOP_SHARE_RANGE());
+    }
+
+    private function LeaderWithin(range : float) : bool
+    {
         var globals : array<r_RemotePlayer>;
         var i : int;
 
@@ -7415,7 +7430,7 @@ class r_CoopEnemies
             if(globals[i] && globals[i].username == leaderName)
             {
                 return globals[i].area == WO_CurrentAreaCode()
-                    && VecDistance(globals[i].pos, thePlayer.GetWorldPosition()) <= COOP_SHARE_RANGE();
+                    && VecDistance(globals[i].pos, thePlayer.GetWorldPosition()) <= range;
             }
         }
         return false;
@@ -9350,6 +9365,10 @@ class r_CoopEnemies
         sceneIsTest = false;
         sceneIdleSince = 0;
         sceneSeq += 1;
+        if(WO_Now() - spokeAt > 3.0)
+        {
+            spokeTo = NULL;   // that talk was another one
+        }
         SendSceneNow();
         SendSceneLine();
     }
@@ -9386,7 +9405,106 @@ class r_CoopEnemies
         sceneLineAt = WO_Now();
         sceneTick += 1;
         WO_Send("coop sc " + epoch + " " + sceneTick + " " + sceneSeq + " " + CoopEncode(currentScene)
-            + " " + kind);
+            + " " + kind + SpokenToLine());
+    }
+
+    // The player speaks to someone (anno.ws): the scene that starts right after is that conversation.
+    public function OnTalk(npc : CNewNPC)
+    {
+        spokeTo = npc;
+        spokeAt = WO_Now();
+    }
+
+    // " tag name x y z" of the person this scene was started with; nothing for a scene that began by itself
+    private function SpokenToLine() : string
+    {
+        var tags : array<name>;
+        var tag : string;
+        var pos : Vector;
+
+        if(currentScene == "" || !spokeTo)
+        {
+            return "";
+        }
+        tags = spokeTo.GetTags();
+        if(tags.Size() > 0)
+        {
+            tag = NameToString(tags[0]);
+        }
+        pos = spokeTo.GetWorldPosition();
+        return " " + CoopEncode(tag) + " " + CoopEncode(spokeTo.GetReadableName()) + " " + FloatToStringPrec(pos.X, 1) + " "
+            + FloatToStringPrec(pos.Y, 1) + " " + FloatToStringPrec(pos.Z, 1);
+    }
+
+    // The person the leader speaks to, as they stand in this world: by their tag, else the nearest of that name.
+    private function LeadersTalker() : CNewNPC
+    {
+        var entities : array<CGameplayEntity>;
+        var npc, best : CNewNPC;
+        var dist, bestDist : float;
+        var i : int;
+
+        FindGameplayEntitiesInSphere(entities, followSpot, 15, 64, '', FLAG_OnlyAliveActors + FLAG_ExcludePlayer);
+        for(i = 0; i < entities.Size(); i += 1)
+        {
+            npc = (CNewNPC)entities[i];
+            if(!npc)
+            {
+                continue;
+            }
+            if(npc.GetReadableName() != followName)
+            {
+                continue;
+            }
+            dist = VecDistance(npc.GetWorldPosition(), followSpot);
+            if(followTag != "" && !npc.HasTag(WO_ToName(followTag)))
+            {
+                dist += 100;   // the same kind of person, not the one: only when nobody better stands here
+            }
+            if(!best || dist < bestDist)
+            {
+                best = npc;
+                bestDist = dist;
+            }
+        }
+        return best;
+    }
+
+    // The leader's conversation, in this world. True: something was tried, look again later. Speaking to the same person
+    // starts what this game's own quest has for them, and takes that quest on; so it comes before playing the scene.
+    private function FollowTalk(now : float) : bool
+    {
+        var npc : CNewNPC;
+
+        if(followTalked)
+        {
+            return false;
+        }
+        followTalked = true;
+        npc = LeadersTalker();
+        if(!npc)
+        {
+            WO_PartyLog("TALK " + followName + " is not here");
+            return false;
+        }
+        if(!npc.PlayDialog())
+        {
+            WO_PartyLog("TALK " + followName + " has nothing to say here");
+            return false;
+        }
+        lastFollowInput = "talk";
+        talksFollowed += 1;
+        followNextAt = now + 2.0;
+        WO_PartyLog("TALK speaking to " + followName + " with the leader");
+        return true;
+    }
+
+    private function StopFollowing(why : string)
+    {
+        lastFollowFault = why;
+        followDone = followSeq;
+        followPath = "";
+        followInputs.Clear();
     }
 
     private function OnScenePlay(sender : string, count : int)
@@ -9428,6 +9546,17 @@ class r_CoopEnemies
         followSeq = seq;
         followPath = path;
         followKind = StringToInt(WO_Str(5), 0);
+        followTag = "";
+        followName = "";
+        followTalked = false;
+        if(count >= 11)
+        {
+            followTag = CoopDecode(WO_Str(6));
+            followName = CoopDecode(WO_Str(7));
+            followSpot.X = StringToFloat(WO_Str(8), 0);
+            followSpot.Y = StringToFloat(WO_Str(9), 0);
+            followSpot.Z = StringToFloat(WO_Str(10), 0);
+        }
         followTry = 0;
         followEndedAt = 0;
         followSkips = 0;
@@ -9514,6 +9643,7 @@ class r_CoopEnemies
     {
         var scene : CStoryScene;
         var input : string;
+        var talk : bool;
 
         if(followEndedAt > 0)
         {
@@ -9569,25 +9699,56 @@ class r_CoopEnemies
         {
             return;
         }
-        if(!LeaderInCutscene())
+        // a conversation: one the leader started with someone, or a scene whose kind has settled
+        talk = followName != "";
+        if(!talk && !LeaderInCutscene())
         {
-            // a scene with gameplay, or the kind not settled yet: dialogues are each player's own, and their
-            // choices already follow the leader's
-            if(now - followSince > 2.5)
+            if(now - followSince <= 2.5)
             {
-                lastFollowFault = "not a cutscene";
-                followDone = followSeq;
-                followPath = "";
+                return;
             }
-            return;
+            talk = true;
+        }
+        if(talk)
+        {
+            if(!talksOn)
+            {
+                StopFollowing("not a cutscene");
+                return;
+            }
+            if(WO_IsShopScene(followPath))
+            {
+                StopFollowing("a shop is each player's own");
+                return;
+            }
+            if(!LeaderWithin(WO_TALK_RANGE()))
+            {
+                lastFollowFault = "too far to join the conversation";
+                return;
+            }
+            if(theGame.GetGuiManager().IsAnyMenu())
+            {
+                lastFollowFault = "in a menu";
+                return;
+            }
         }
         if(now < followNextAt)
+        {
+            return;
+        }
+        if(talk && followName != "" && FollowTalk(now))
         {
             return;
         }
         if(followTry == 0)
         {
             followInputs = FollowInputsFor(followPath);
+            if(talk && followInputs.Size() > 1)
+            {
+                // which of its beginnings the leader is at cannot be known, and a wrong one is another conversation
+                StopFollowing("a conversation with " + followInputs.Size() + " beginnings");
+                return;
+            }
             if(followInputs.Size() == 0)
             {
                 lastFollowFault = "no inputs in the table";
@@ -10458,6 +10619,22 @@ function IsAvailable() : bool
 }
 
 // Spaces separate fields on the wire; '*' can't appear in depot paths or appearance names.
+// a member this near the leader (m) is brought into the leader's conversations
+function WO_TALK_RANGE() : float { return 30.0; }
+
+// the scenes behind a shop counter, by where the game keeps them
+function WO_IsShopScene(path : string) : bool
+{
+    var low : string;
+
+    low = StrLower(path);
+    if(StrFindFirst(low, "\\shops\\") >= 0)
+    {
+        return true;
+    }
+    return StrFindFirst(low, "\\shop_") >= 0;
+}
+
 function CoopEncode(text : string) : string
 {
     if(text == "")
