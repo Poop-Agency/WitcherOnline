@@ -24,7 +24,7 @@ Written with them but **not tested at all**: word that a friend pauses the game 
 
 | Feature | What we have today | Size |
 |---|---|---|
-| Finishers seen by everyone (#15) | the others see a finishing move chosen at random, not the real one with its victim | large, a study first |
+| Finishers seen by everyone (#15) | the others see a finishing move chosen at random, not the real one with its victim | large, [studied](FINISHERS.md); a prototype next |
 | Any member can pick the dialogue answer | the leader's answer counts | medium |
 | Chat window (Enter), to the party or to one player | set phrases in the player menu, `chat` in the console, text over the head | medium, without the screen |
 | Player list with region and ping in the pause menu | `list` in the console | medium, without the screen |

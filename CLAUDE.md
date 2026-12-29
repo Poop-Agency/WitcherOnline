@@ -79,6 +79,7 @@ choices in [INVENTORY.md](docs/dev/INVENTORY.md) and the rules for falls (VISION
 | [docs/dev/ROADMAP.md](docs/dev/ROADMAP.md) | Milestones and their validation criteria |
 | [docs/dev/VISION.md](docs/dev/VISION.md) | What the co-op must be; the owner's open questions |
 | [docs/dev/INVENTORY.md](docs/dev/INVENTORY.md) | What the original does better: done, to choose, left out |
+| [docs/dev/FINISHERS.md](docs/dev/FINISHERS.md) | Study: finishers seen by the whole party (#15) |
 | [docs/dev/DECISIONS.md](docs/dev/DECISIONS.md) | Decisions and their rationale |
 | [docs/dev/ARCHITECTURE.md](docs/dev/ARCHITECTURE.md) | The parts, how they talk, game builds |
 | [docs/dev/CODEMAP.md](docs/dev/CODEMAP.md) | Where things are in the code; the co-op messages |
