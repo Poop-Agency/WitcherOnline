@@ -297,6 +297,8 @@ function W3T_PicksMember(bot : W3T_Bot, client : r_MultiplayerClient, leader : r
 // W3T_TALKS=off, the reverse control: the member stays outside. W3T_TALKS=gone: as if the person were missing in the member's
 // world, where the scene itself is played instead. W3T_TALKS=shop, with
 // W3T_TALK_NPC=Shopkeeper: the leader speaks to a merchant, and the member must stay outside.
+// With "member" in it (member, member-off, member-gone, member-shop) the member is the one who speaks, and the leader touches
+// nothing: it must be brought in. member-gone: the leader must stay outside, so the run fails with "that person is not here".
 function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_RemotePlayer, leads : bool, shared : bool) : bool
 {
     var coop : r_CoopEnemies;
@@ -322,12 +324,12 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
         bot.scenarioFlag = true;
         bot.ally = new W3T_Ally in bot;
         bot.ally.playMoney = thePlayer.GetMoney();
-        coop.talksOn = W3T_GetEnv("W3T_TALKS") != "off";
-        coop.talkerGoneForTest = W3T_GetEnv("W3T_TALKS") == "gone";
+        coop.talksOn = !W3T_TalksIs("off");
+        coop.talkerGoneForTest = W3T_TalksIs("gone");
         coop.SetFollowForTest(true);
         W3T_ProbeSnapshot(bot);
         bot.scenarioVec = W3T_TalkPins(W3T_GetEnv("W3T_TALK_PIN"));
-        if(shared && !leads)
+        if(shared && leads == W3T_TalksIs("member"))
         {
             bot.scenarioVec += VecFromHeading(0) * 6.0;
         }
@@ -350,9 +352,9 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
     switch(bot.scenarioPhase)
     {
         case 1:
-            if(shared && !leads)
+            if(shared && leads == W3T_TalksIs("member"))
             {
-                if(W3T_GetEnv("W3T_TALKS") == "shop")
+                if(W3T_TalksIs("shop"))
                 {
                     return W3T_StaysOut(bot, coop, other);
                 }
@@ -369,13 +371,13 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
                         bot.scenarioCount = 1;
                         bot.scenarioTime = bot.ElapsedS();
                     }
-                    return W3T_PlayWait(bot, 8, "the leader talks, and this player hears nothing: " + coop.lastFollowFault);
+                    return W3T_PlayWait(bot, 8, "the other player talks, and this one hears nothing: " + coop.lastFollowFault);
                 }
                 W3T_HoldAt(bot.scenarioVec);
                 return W3T_PlayWait(bot, 60, "the leader never talked to anyone");
             }
             W3T_HoldAt(bot.scenarioVec);
-            if(bot.PlayFor() < 14 || (!leads && !coop.PlayerInScene(other.username)))
+            if(bot.PlayFor() < 14 || (!shared && !leads && !coop.PlayerInScene(other.username)))
             {
                 return W3T_PlayWait(bot, 45, "the leader never talked to anyone");
             }
@@ -402,12 +404,12 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
                 W3T_FailNow("the leader did not take the answer: " + picks.StateText());
                 return false;
             }
+            if(W3T_TalksIs("shop"))
+            {
+                return bot.PlayFor() > 16;
+            }
             if(leads)
             {
-                if(W3T_GetEnv("W3T_TALKS") == "shop")
-                {
-                    return bot.PlayFor() > 16;
-                }
                 if(picks.taken >= 1 && (coop.SceneNow() == "" || picks.taken >= 3))
                 {
                     bot.PlayNext("took " + picks.taken + " answers of the member's");
@@ -444,12 +446,18 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
     return false;
 }
 
+// what this run of dialog_shared is about: words of W3T_TALKS, as in "member-shop"
+function W3T_TalksIs(word : string) : bool
+{
+    return StrFindFirst(W3T_GetEnv("W3T_TALKS"), word) >= 0;
+}
+
 // dialog_shared with W3T_TALKS=shop, member: 12 s of the leader at a counter, and nothing here
 function W3T_StaysOut(bot : W3T_Bot, coop : r_CoopEnemies, leader : r_RemotePlayer) : bool
 {
     if(coop.SceneNow() != "")
     {
-        W3T_FailNow("brought into the leader's shop: " + coop.SceneNow());
+        W3T_FailNow("brought into the other player's shop: " + coop.SceneNow());
         return false;
     }
     if(!coop.PlayerInScene(leader.username))

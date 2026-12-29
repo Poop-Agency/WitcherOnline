@@ -25,7 +25,7 @@ of `partyPlay.ws`.
 | Hits, effects, signs, bombs, bolts | shared | the same at 4 |
 | Loot of a shared kill | in both worlds, often a second set for the member | to decide (#9) |
 | Quests, facts, rewards | leader to members | reliable over a whole playthrough |
-| Dialogues, cutscenes | anyone's answer, through the leader's game (#27); the leader's cutscenes and conversations start for the members near it (#29) | the same, whoever starts them |
+| Dialogues, cutscenes | anyone's answer, through the leader's game (#27); the leader's cutscenes start for the members near it, and a conversation for everyone near, whoever starts it (#29, #30) | the same |
 | Difficulty | the leader's, for all (written, #13) | the same, checked between two games |
 | Death | a friend helps you up (written, #14) | the same, checked between two games |
 | Finishers | the others see another move, chosen at random | everyone sees the real one (#15) |

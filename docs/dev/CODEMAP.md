@@ -38,10 +38,11 @@ In `coopEnemies.ws`: `CoopVersion()` (9817, the version players compare), `COOP_
 | `pg`, `pr` | member, leader | round trip time, question and answer | 3641, 3692 |
 | `hz` | anyone | the horse left behind, effects on the player, mod version | `SendParkedHorse`, 4548 |
 | `pt` | anyone | bombs and bolts | `SendThrows`, 5368 |
+| `dt` | member | whom it speaks to, for the leader's game to speak to them too | `SendTalkAsk` in `coopEnemies.ws` |
 | `ps` | anyone | own party, difficulty, fall, whom one helps or invites, party dissolved | `SendState` in `partyPlay.ws` |
 | `dp` | member | the answer it picked in a dialogue, for the leader's game to take | `SendAsk` in `dialogPicks.ws` |
 
-The server accepts 24 channels per player (`MAX_COOP_CHANNELS`; 16 before `fi`); these are 17. A new one also goes in this table.
+The server accepts 24 channels per player (`MAX_COOP_CHANNELS`; 16 before `fi`); these are 18. A new one also goes in this table.
 
 ## Client (`client/`)
 
