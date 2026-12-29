@@ -30,6 +30,12 @@ jobs:
       - name: Test bot
         shell: cmd
         run: call w3coop\w3test\build.cmd
+      # Without _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR the game closes at start on a PC with an old msvcp140.dll
+      - name: The mod loads with an old Visual C++ library
+        shell: cmd
+        run: |
+          findstr /m "_Mtx_init_in_situ" bridge\build\Release\WitcherNativeBridge.asi || exit /b 1
+          findstr /m "_Mtx_init_in_situ" client\build\Release\WitcherOnlineClient.asi || exit /b 1
       - uses: actions/upload-artifact@v4
         with:
           name: native
