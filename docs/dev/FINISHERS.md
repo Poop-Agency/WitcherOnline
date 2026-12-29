@@ -6,7 +6,7 @@ scripts, `content0/scripts/game/`; `mod:` = `witcher/mods/modWitcherOnline/conte
 
 ## Answer
 
-**Feasible, and worth a prototype, for the finishers the leader lands.** Those of members come second: they need the leader's agreement before the blow.
+**Done for the leader's and for members'; see the last two parts.** What the study said first: feasible, and worth a prototype, for the finishers the leader lands.** Those of members come second: they need the leader's agreement before the blow.
 Between a quarter and a half of them can be shown exactly; the others need a replacement (below).
 
 ## How the game does it
@@ -96,4 +96,25 @@ What changed from the design:
 - **The leader's game also names the finisher as a plain move of the monster**, once it is over. The copy ignores moves until it is dead, or it would begin again.
 - **Unknown finishers are replaced** by `man_finisher_02_lp` or `man_finisher_01_rp`, by stance, on both characters.
 
-Not tested: the finishers of members, more than one member, a bad connection, automatic finishers turned off in the options.
+## Members' own finishers (2026-12-29)
+
+The game waits for the end of the sword blow before a finisher begins, and the round trip to the leader fits in that wait.
+
+1. **The member's blow says that it could end in one** (`f:1` in `hit`), by the game's own rules and odds (`WO_MayFinish`).
+2. **The leader decides.** If the blow kills a man who may have one, the monster is not killed: it is held where it stands, out of reach, and the answer
+   goes out on `fa` (`HoldForFinisher`). Otherwise the blow is a plain one.
+3. **The member makes the game's own finisher** on its copy, camera included (`BeginOwnFinisher`), and tells the others on `fi`.
+4. **The leader plays the victim's half on the real monster** and the killer's on the member's character. The member's body decides the rest: where it
+   stands, the limb it loses, when it goes limp. Then the monster dies by the member's blow, so the kill is the member's.
+5. **No finisher within a second, or the party is over**: the monster just dies.
+
+What the runs taught:
+
+- **A copy keeps its template's own immortality**, so only the leader can say whether a man dies or faints.
+- **The held monster is killed first and given its mind back after.** The other way round it began a sword blow in between: that carried its body off, and the member's
+  dead copy played the blow too, stood up again and walked (1 run in 4). A copy now takes no blow once it is dead, whoever killed it.
+- **It skips its own death animation if a finisher played** (`FinisherAnimStart`, as the game's victims do), and only then: without one it would die on its feet.
+- **Not solved (#41): on a slope the leader's dead monster's place can slide up to 3 m from the body one sees**, which stays where it fell (1 run in 6 after the line above).
+- **The game wants 2 m of open ground and under 0.4 m of height** for an unforced finisher: on a slope there are simply fewer of them, as in the game alone.
+
+Not tested: more than one member, a bad connection, automatic finishers turned off in the options.

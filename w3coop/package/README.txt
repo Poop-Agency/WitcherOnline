@@ -145,7 +145,7 @@ conversations and answers, the cutscenes. Not played yet by two people on two PC
 Known limits:
 - Start from saves at the same point of the story: a conversation or a cutscene is only shared where both worlds have its people.
 - A monster's copy starts a few of its attacks 0.1-0.3 s late, then catches up.
-- The leader's finishers are shown to the others, sometimes as another finisher. A member's own are not shown.
+- A player's finishers are shown to the others, sometimes as another finisher.
 - If the leader quits the game while a temporary quest state is set, that state can stay in your game.
 - If your games run in different languages, a dialogue answer goes by its place in the list.
 - People of the leader's who are missing from your world are stood there as a sight only: no talking, no trading.

@@ -18,7 +18,8 @@ from there or from the fork's history, and were not checked again.
 - **`x64.final.redscripts` in `content\content0` is written again** when the mods change: it is the game's compiled scripts, mods included.
 
 - **The scripts refuse to reach into an object a function returns** (`GetX().y`, read or written; calling a method on it is fine), nor to write a field of `thePlayer` directly: the mod is refused without a word. Put the object in a
-  variable first (#15).
+  variable first (#15). The same goes for an array a function returns (`GetMoveTargets().Size()`).
+- **An NPC given its AI back starts a blow within the frame** (#15): kill it first, then `CancelAIBehavior`. And nothing may play on a dead copy: it stands up again.
 - **A function over 64 KB of compiled code crashes the game at its next start** (#15): 0xC0000005 at `witcher3.exe+2755965`, when it reads
   `x64.final.redscripts` back. The first start, which compiles, passes: a player would meet it the second time they play. `updateGeraltAnims`
   (`remotePlayer.ws`, about 3,000 lines) is just under: **add nothing to it** (#22). `compile.py` starts the game twice for this.

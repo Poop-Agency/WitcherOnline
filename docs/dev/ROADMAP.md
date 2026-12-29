@@ -22,7 +22,7 @@ Legend: ⏳ in progress · ⬜ to do · ✅ done · ⛔ blocked
 The owner's goal (2026-12-28): the fork, plus everything the original does better. The list, and what is left to choose: [INVENTORY.md](INVENTORY.md).
 - ⏳ the leader's difficulty for all (#13): passes between two games (`party_two`)
 - ⏳ helping a fallen friend up, invitations, dissolving the party (#14): the same, invitations against a scripted member only; rules confirmed by the owner (2026-12-29)
-- ⏳ finishers for everyone (#15): [prototype](FINISHERS.md): the leader's, seen by a member (`finisher_seen`); members' own finishers come later
+- ⏳ finishers for everyone (#15): [how](FINISHERS.md): the leader's and a member's, each seen by the other (`finisher_seen`, both ways); to judge in a real fight
 - ⏳ any member picks the dialogue answer (#27): passes between two games, in a real conversation too (`dialog_pick`, `dialog_talk`)
 - ⏳ a conversation is the whole party's, whoever starts it (#29, #30): passes between two games (`dialog_shared`)
 - ⬜ what the owner picks in the inventory

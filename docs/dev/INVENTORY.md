@@ -15,7 +15,7 @@ Tests: `run_test.py party_play` (one game against a scripted member, all of them
 | An invitation the other player accepts or refuses | #14 |
 | The leader dissolves the party | #14 |
 | Word that a friend is down, or that one is too far from the leader | #14 |
-| The leader's finishers seen by the others, on the right victim (`finisher_seen`, two games; 11 finishers of 19 shown as another). Members' own: not yet | #15 |
+| Everyone's finishers seen by the others, on the right victim (`finisher_seen`, two games, both ways; 11 finishers of 19 shown as another) | #15 |
 | Any member can pick the dialogue answer (`dialog_pick`, and `dialog_talk` in a real conversation) | #27 |
 
 Written with them but **not tested at all**: word that a friend pauses the game or opens the photo mode, and that the leader is in another region.

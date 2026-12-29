@@ -13,6 +13,9 @@ published, and that file changes at no other time.
 other now that the number differs. Since 0.7.2: a fallen player is helped up instead of dying, the leader's difficulty is everyone's, invitations
 and dissolving the party, anyone picks the dialogue answer, a conversation is the whole party's whoever starts it, and the leader's finishers are seen.
 
+**0.8.1** is 0.8.0 and the finishers of the leader's friends, which everyone sees too (#15). Everyone needs it: a leader on 0.8.0 does not understand
+the blow that asks for one.
+
 ## New in v0.7.2
 
 What your friend's quests pay, you earn as well. Your journal already followed theirs - an objective ticked

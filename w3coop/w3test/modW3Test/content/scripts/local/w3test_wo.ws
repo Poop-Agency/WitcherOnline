@@ -871,6 +871,14 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
         {
             return false;
         }
+        if(W3T_GetEnv("W3T_FINISH_BY") == "member")
+        {
+            if(W3T_GetEnv("W3T_ROLE") == "mover")
+            {
+                return W3T_LeaderSees(bot, client.getCoopEnemies(), players[0]);
+            }
+            return W3T_MemberFinishes(bot, client, client.getCoopEnemies(), players[0]);
+        }
         if(W3T_GetEnv("W3T_ROLE") == "mover")
         {
             return W3T_FinisherLeader(bot, client.getCoopEnemies(), players[0]);

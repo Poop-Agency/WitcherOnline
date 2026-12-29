@@ -28,7 +28,8 @@ In `coopEnemies.ws`: `CoopVersion()` (9817, the version players compare), `COOP_
 | `hit` | member | hits on copies, sent again until acknowledged | `SendHits`, 8331 |
 | `hurt` | leader | hits of monsters on members | `SendHurts`, 2577 |
 | `dm` | leader | wounds of dying monsters (cut limbs) | `SendWounds`, 3789 |
-| `fi` | leader | the finisher it lands: victim, animation, seconds since it began | `Send` in `finishers.ws` |
+| `fi` | anyone | the finisher it lands: victim, animation, seconds since it began; a member's also says how its victim fares | `Send`, `SendOwn` in `finishers.ws` |
+| `fa` | leader | a member's killing blow may become a finisher: the monster is held for it | `SendGrants` in `finishers.ws` |
 | `lt` | leader | what a dead monster left | `SendDrops`, 3837 |
 | `jr` | leader | journal changes, tracked quest, scene skips, rewards | `SendJournal`, 8449 |
 | `jn` | leader | the whole journal, page by page | 8524 |
@@ -42,7 +43,7 @@ In `coopEnemies.ws`: `CoopVersion()` (9817, the version players compare), `COOP_
 | `ps` | anyone | own party, difficulty, fall, whom one helps or invites, party dissolved | `SendState` in `partyPlay.ws` |
 | `dp` | member | the answer it picked in a dialogue, for the leader's game to take | `SendAsk` in `dialogPicks.ws` |
 
-The server accepts 24 channels per player (`MAX_COOP_CHANNELS`; 16 before `fi`); these are 18. A new one also goes in this table.
+The server accepts 24 channels per player (`MAX_COOP_CHANNELS`; 16 before `fi`); these are 19. A new one also goes in this table.
 
 ## Client (`client/`)
 
