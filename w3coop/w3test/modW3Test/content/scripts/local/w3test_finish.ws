@@ -26,6 +26,15 @@ function W3T_FinisherLeader(bot : W3T_Bot, coop : r_CoopEnemies, member : r_Remo
         {
             return false;   // the member needs a moment to copy it
         }
+        if(!thePlayer.IsWeaponHeld('steelsword') && bot.ElapsedS() - bot.scenarioFrom.X < 20)
+        {
+            if(bot.ElapsedS() - bot.scenarioFrom.Z > 2)    // bare hands know no finisher
+            {
+                bot.scenarioFrom.Z = bot.ElapsedS();
+                thePlayer.OnEquipMeleeWeapon(PW_Steel, true);
+            }
+            return false;
+        }
         geralt.forceFinisher = true;
         geralt.forceFinisherAnimName = 'man_finisher_01_rp';
         if(W3T_GetEnv("W3T_FINISHER") != "")
@@ -100,6 +109,7 @@ function W3T_FinisherMember(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
     var npc : CNewNPC;
     var finishers : r_CoopFinishers;
     var apart, up : float;
+    var hips : Vector;
 
     finishers = coop.GetFinishers();
     finishers.on = W3T_GetEnv("W3T_FINISHERS") != "off";
@@ -136,9 +146,10 @@ function W3T_FinisherMember(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
     W3T_LookAt(npc.GetWorldPosition());
     up = StringToFloat(StrBeforeFirst(StrAfterFirst(coop.BodyStateOf(npc), "up="), " "), -9);
     apart = VecDistance(leader.ghost.GetWorldPosition(), npc.GetWorldPosition());
+    hips = CoopBoneSpot(npc, 'pelvis');
     W3T_Log("FIN member t=" + FloatToStringPrec(bot.ElapsedS() - bot.scenarioFrom.Y, 2) + " played=" + finishers.played
         + " apart=" + FloatToStringPrec(apart, 2) + " " + coop.BodyStateOf(npc) + " pelvis=" + FloatToStringPrec(W3T_BoneUp(npc, 'pelvis'), 2) + " wounded=" + W3T_Wounded(npc)
-        + " free=" + thePlayer.IsActionAllowed(EIAB_Movement));
+        + " hips=" + FloatToStringPrec(hips.Z, 2) + " free=" + thePlayer.IsActionAllowed(EIAB_Movement));
     if(finishers.played == 0)
     {
         W3T_FailNow("the copy died with no finisher: " + finishers.lastRefused);
@@ -147,6 +158,7 @@ function W3T_FinisherMember(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
     if(npc.IsAlive())
     {
         bot.scenarioFrom.Z = bot.ElapsedS();
+        bot.scenarioFrom.X = hips.Z;
         bot.scenarioValue = MaxF(bot.scenarioValue, apart);
         if(!thePlayer.IsActionAllowed(EIAB_Movement) || thePlayer.isInFinisher)
         {
@@ -154,11 +166,16 @@ function W3T_FinisherMember(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
         }
         return W3T_PlayStuck(bot);
     }
+    if(hips.Z > bot.scenarioFrom.X + 0.5)
+    {
+        W3T_FailNow("the body flew up " + FloatToStringPrec(hips.Z - bot.scenarioFrom.X, 2) + " m");
+        return false;
+    }
     if(bot.ElapsedS() - bot.scenarioFrom.Z < 3)
     {
         return false;
     }
-    if(bot.scenarioFrom.Z - bot.scenarioFrom.Y < 2 || bot.scenarioValue > 3.5)
+    if(bot.scenarioFrom.Z - bot.scenarioFrom.Y < 1.4 || bot.scenarioValue > 3.5)
     {
         W3T_FailNow("lasted " + FloatToStringPrec(bot.scenarioFrom.Z - bot.scenarioFrom.Y, 1) + " s, up to "
             + FloatToStringPrec(bot.scenarioValue, 1) + " m apart");

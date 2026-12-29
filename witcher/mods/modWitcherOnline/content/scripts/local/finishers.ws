@@ -83,7 +83,7 @@ class r_CoopFinishers
         }
         if(victim && npc == victim)
         {
-            return now - startedAt < length;
+            return now - startedAt < length && !npc.IsRagdolled();   // limp: the others' copy falls now too
         }
         if(npc != thePlayer.GetFinisherVictim() || !npc.HasAbility('ForceFinisher'))
         {

@@ -111,6 +111,7 @@ class r_CoopPuppet
     public var wound : name;        // the wound its monster came apart with in the leader's world
     public var woundAt : float;     // when that was heard of
     public var woundApplied : bool;
+    public var finishLimp : bool;    // ...and it has gone limp: it dies once its animation has no hold on it
     public var finishUntil : float;  // the leader's finisher plays on it until then, and it dies (0: none)
     public var spawned : bool;  // created here (destroyed on release) or a local twin (AI given back on release)
     public var aiId : int;
@@ -4064,6 +4065,14 @@ class r_CoopEnemies
                 {
                     FireWound(p);
                 }
+                else if(p.finishUntil > 0 && p.npc.IsWoundDefined(w))
+                {
+                    // the leader's finisher has just cut it: the limb alone, the body goes on with its animation
+                    p.woundApplied = true;
+                    p.npc.SetWound(w, true, true, true, true,
+                        p.npc.GetWorldPosition() - thePlayer.GetWorldPosition(), 0);
+                    woundsApplied += 1;
+                }
             }
             idx += 2;
         }
@@ -6175,9 +6184,16 @@ class r_CoopEnemies
             p.hp = hp;
         }
 
-        if(!alive && p.alive && p.finishUntil <= 0)   // (a finisher ends by itself: UpdatePuppets)
+        if(!alive && p.alive)
         {
-            KillPuppet(p);
+            if(p.finishUntil > 0)
+            {
+                EndFinisherOn(p);   // the leader's victim has gone limp, and so does this one
+            }
+            else
+            {
+                KillPuppet(p);
+            }
         }
     }
 
@@ -7319,6 +7335,10 @@ class r_CoopEnemies
         var comp : CAnimatedComponent;
         var now : float;
 
+        if(p.finishUntil > 0)
+        {
+            return true;   // the leader's game names its victim's finisher here as well, once it is over
+        }
         comp = p.npc.GetRootAnimatedComponent();
         if(!slotMoves || !comp || slotless.Contains(p.npc.GetReadableName()))
         {
@@ -7506,7 +7526,15 @@ class r_CoopEnemies
 
             if(p.finishUntil > 0)
             {
-                if(now < p.finishUntil)
+                if(p.finishLimp)
+                {
+                    if((p.npc.IsRagdolled() && now >= p.finishUntil - 0.2) || now >= p.finishUntil)
+                    {
+                        p.finishUntil = 0;
+                        KillPuppet(p);
+                    }
+                }
+                else if(now < p.finishUntil)
                 {
                     p.slotAnimAt = now;
                     MovePuppet(p);
@@ -7912,10 +7940,12 @@ class r_CoopEnemies
             return false;
         }
         EndCatchUp(p);
+        p.npc.SetKinematic(true);
         settings.blendIn = 0.2;
         settings.blendOut = 0.2;
         if(!comp.PlaySlotAnimationAsync(WO_ToName(anim), attackSlot, settings))
         {
+            p.npc.SetKinematic(false);
             return false;
         }
         if(p.aiId == 0)
@@ -7927,12 +7957,17 @@ class r_CoopEnemies
         return true;
     }
 
-    // It is over: the body goes limp where the animation left it. A limb the animation cut is not cut again.
+    // It is over: the body goes limp where the animation left it. It dies a moment later (UpdatePuppets): dying takes
+    // the animation off, and a body not limp yet was pulled back to its feet by that and flew off with the speed of it.
+    // A limb the animation cut is not cut again.
     private function EndFinisherOn(p : r_CoopPuppet)
     {
         var dc : CDismembermentComponent;
 
-        p.finishUntil = 0;
+        if(p.finishLimp)
+        {
+            return;
+        }
         dc = (CDismembermentComponent)p.npc.GetComponentByClassName('CDismembermentComponent');
         if(dc)
         {
@@ -7941,11 +7976,12 @@ class r_CoopEnemies
                 p.woundApplied = true;
             }
         }
-        WO_PartyLog("FINISHER over on " + p.netId + ": " + BodyState(p.npc) + " wounded=" + p.woundApplied);
+        p.finishLimp = true;
+        p.finishUntil = WO_Now() + 0.3;
+        LogSync("FE", p.netId, 0, BodyState(p.npc));
         p.npc.SetKinematic(false);
         p.npc.SetBehaviorVariable('Ragdoll_Weight', 1.0);
         p.npc.RaiseForceEvent('Ragdoll');
-        KillPuppet(p);
     }
 
     // The copy is carried to its monster's position by a movement adjustment made afresh every tick, which also
