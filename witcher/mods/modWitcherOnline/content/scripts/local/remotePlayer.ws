@@ -630,6 +630,23 @@ statemachine class r_RemotePlayer
         lastAnim = request.anim;
     }
 
+    // the leader's own finisher, with its victim (finishers.ws), in place of one at random
+    public function playFinisher(anim : name, length : float)
+    {
+        var req : r_AnimRequest;
+
+        animQueue.Clear();
+        req.anim = anim;
+        req.duration = length;
+        req.fadeIn = 0.2;
+        req.fadeOut = 0.2;
+        req.type = 'finisher';
+        playAnimNow(req);
+        finisherUntil = WO_Now() + length + 1.0;
+    }
+
+    private var finisherUntil : float;
+
     private function stopAllAnims()
     {
         animQueue.Clear();
@@ -1557,6 +1574,10 @@ statemachine class r_RemotePlayer
 
         updateAnimState();
         updateChillOut();
+        if (WO_Now() < finisherUntil)
+        {
+            prevFinisherTime = lastFinisher;   // the real one is playing (playFinisher)
+        }
         updateGeraltAnims();
         updateHeldItems();
         updateEquippedItems();
@@ -3346,6 +3367,7 @@ statemachine class r_RemotePlayer
         yrdenRunes.Clear();
     }
 
+    // Nothing more fits in here: past 64 KB of compiled code the game crashes when it next starts (PITFALLS.md).
     private function updateGeraltAnims()
     {
         var anim : r_Anim;

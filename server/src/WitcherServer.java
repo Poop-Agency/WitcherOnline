@@ -56,7 +56,7 @@ public class WitcherServer
     private static final long RIVAL_NANOS = 5_000_000_000L;
     private static final long USERNAME_HOLD_NANOS = 60_000_000_000L;
     private static final long BROADCAST_HEARTBEAT_NANOS = 60_000_000_000L;
-    private static final int MAX_COOP_CHANNELS = 16;  // en, hit, hurt, jr, fx, hz (a horse where it was left), pt (bombs and shots), np (the people of this world), lt (what a kill dropped), sc (the scene a player is in), jn (the journal, paged out), dm (how a monster came apart) - room for four more
+    private static final int MAX_COOP_CHANNELS = 24;  // en, hit, hurt, jr, fx, hz (a horse where it was left), pt (bombs and shots), np (the people of this world), lt (what a kill dropped), sc (the scene a player is in), jn (the journal, paged out), dm (how a monster came apart), pg and pr (ping), ps (a party member's state), fi (the leader's finisher) - 16 in use
     private static final Set<String> coopChannelsDropped = ConcurrentHashMap.newKeySet();  // said once each
     private static final long COOP_REPEAT_NANOS = 100_000_000L;
 

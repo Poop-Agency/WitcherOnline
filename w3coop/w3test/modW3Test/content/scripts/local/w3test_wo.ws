@@ -183,6 +183,7 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
 
     if(scenario == "save_reload")
     {
+        W3T_FallsOff();   // the game's own death, and the save it loads
         if(W3T_GetEnv("W3T_ROLE") == "mover")
         {
             return W3T_ReloadLeader(bot, client.getCoopEnemies(), players);
@@ -864,6 +865,19 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
         return W3T_PartyPlay(bot, client);
     }
 
+    if(scenario == "finisher_seen")
+    {
+        if(ghosts < 1)
+        {
+            return false;
+        }
+        if(W3T_GetEnv("W3T_ROLE") == "mover")
+        {
+            return W3T_FinisherLeader(bot, client.getCoopEnemies(), players[0]);
+        }
+        return W3T_FinisherMember(bot, client, client.getCoopEnemies(), players[0]);
+    }
+
     if(scenario == "party_two")
     {
         return W3T_PartyTwo(bot, client, players, W3T_GetEnv("W3T_ROLE") == "mover");
@@ -926,6 +940,7 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
 
     if(scenario == "leader_death")
     {
+        W3T_FallsOff();   // the game's own death, and the save it loads
         if(W3T_GetEnv("W3T_ROLE") == "mover")
         {
             return W3T_LeaderDeathLeader(bot, client.getCoopEnemies(), players);
@@ -935,6 +950,7 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
 
     if(scenario == "member_death")
     {
+        W3T_FallsOff();   // the game's own death, and the save it loads
         if(W3T_GetEnv("W3T_ROLE") == "mover")
         {
             return W3T_DeathLeader(bot, client.getCoopEnemies(), players);
@@ -2430,6 +2446,10 @@ function W3T_KeepOnGhost(monster : CNewNPC, ghost : CActor)
             monster.NoticeActor(ghost);
         }
     }
+    else if(monster.IsAlive())
+    {
+        monster.NoticeActor(ghost);   // it stands there with nobody in mind, and would for the whole scenario
+    }
 }
 
 // enemy_attacks, leader: spawn a drowner next to the member's ghost (12-14 m away if `far`: archers close by fight
@@ -2476,10 +2496,7 @@ function W3T_EnemyAttacksLeader(bot : W3T_Bot, coop : r_CoopEnemies, member : r_
         {
             drowner.SetHealthPerc(StringToFloat(W3T_GetEnv("W3T_MONSTER_HP"), 1.0));
         }
-        if(far)
-        {
-            drowner.NoticeActor(member.ghost);  // humans 12 m away don't notice it by themselves
-        }
+        drowner.NoticeActor(member.ghost);  // by itself it may stand there for the whole scenario
         W3T_Log("ENEMY spawned " + W3T_MonsterPath(fallback) + " next to " + member.username + "'s ghost at " + W3T_VecStr(pos));
         bot.scenarioCount = 1;
         return false;
@@ -2508,6 +2525,9 @@ function W3T_EnemyAttacksLeader(bot : W3T_Bot, coop : r_CoopEnemies, member : r_
     else if(target)
     {
         targetName = target.GetReadableName();
+    }
+    if(targetName != "leader")
+    {
         W3T_KeepOnGhost(drowner, member.ghost);
     }
     W3T_Log("ENEMY leader drowner target=" + targetName + " hp=" + FloatToStringPrec(drowner.GetHealthPercents(), 4)
@@ -4678,6 +4698,7 @@ function W3T_IgniDamageLeader(bot : W3T_Bot, coop : r_CoopEnemies, member : r_Re
         bot.scenarioTime = bot.ElapsedS();
         bot.scenarioValue = coop.HostEnemyAt(0).GetHealthPercents();
         bot.scenarioCount = 2;
+        coop.HostEnemyAt(0).SetAttitude(thePlayer, AIA_Hostile);   // spawned neutral to this player, and signs spare those
         return false;
     }
     monster = coop.HostEnemyAt(0);

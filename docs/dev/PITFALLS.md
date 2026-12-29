@@ -17,6 +17,16 @@ from there or from the fork's history, and were not checked again.
   compiled scripts, not by the code. Command: `witcher3.exe -verifyscriptsandexit`, with `SteamAppId` and `SteamGameId` set to 292030.
 - **`x64.final.redscripts` in `content\content0` is written again** when the mods change: it is the game's compiled scripts, mods included.
 
+- **The scripts refuse to reach into an object a function returns** (`GetX().y`, read or written; calling a method on it is fine), nor to write a field of `thePlayer` directly: the mod is refused without a word. Put the object in a
+  variable first (#15).
+- **A function over 64 KB of compiled code crashes the game at its next start** (#15): 0xC0000005 at `witcher3.exe+2755965`, when it reads
+  `x64.final.redscripts` back. The first start, which compiles, passes: a player would meet it the second time they play. `updateGeraltAnims`
+  (`remotePlayer.ws`, about 3,000 lines) is just under: **add nothing to it** (#22). `compile.py` starts the game twice for this.
+- **The leader's game names a monster's animation late as well as early** (#15): the `MV` move of a finisher arrives once it is over, and played on
+  the copy it began again, on its feet. While something else drives a copy, its moves are ignored.
+- **`FinisherSlot` takes no animation on a living copy** (#15): neither directly nor through a sync instance. `NPC_ANIM_SLOT` does.
+- **The graphics driver can drop a game at its start** (`Device Removed Reason: 0x887a0020` in the crash report's `breadcrumbs.log`): seen 6 times in
+  a night of about a hundred starts. Not the mod: run it again.
 - **This build shows no text for a script error** (#3): it turns the mod off and goes on. `compile.py` says `MODS REFUSED`; find the line by emptying functions one
   at a time.
 - **A missing DLC bundle makes a save load for ever** (#5): black window, one core busy, no message. Cause met: a clone without Git LFS holds 130-byte pointers.
