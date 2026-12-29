@@ -273,7 +273,7 @@
 2111114270||wo_message_party_leader|[Leader]
 2111114271||option_MPGhosts_HidePartyHUD|Hide Party HUD
 2111114272||option_MPGhosts_LocalEnemiesOnly|Local Enemies Only
-2111114273||option_MPGhosts_FollowCutscenes|Watch Leader's Cutscenes
+2111114273||option_MPGhosts_FollowCutscenes|Watch Leader's Cutscenes and Conversations
 2111114274||wo_party_difficulty_leaders|Difficulty set to the party leader's:
 2111114275||wo_party_difficulty_leader_only|Only the party leader can change the difficulty.
 2111114276||wo_party_difficulty_own|Your own difficulty is back:

@@ -42,6 +42,7 @@ from there or from the fork's history, and were not checked again.
   counter.
 - **Fields are separated by spaces**: a space inside a value travels as `*` (`CoopEncode`).
 - **The scripts take the place of a player they know from `MOVE` alone**: `UPDATE1A` only places a new one.
+- **A script keeps `"\\"` as two backslashes**: a search for `"\\shop_"` in a scene's path never matches (#29). Look for the words without one.
 - **Two players with the same name**: the server refuses the second one.
 
 ## The repository

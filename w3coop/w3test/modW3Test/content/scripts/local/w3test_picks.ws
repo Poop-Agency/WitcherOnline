@@ -292,7 +292,12 @@ function W3T_PicksMember(bot : W3T_Bot, client : r_MultiplayerClient, leader : r
 // dialog_talk, two bots: the same in a real conversation of the game, with the person at the quest pin W3T_TALK_PIN (or
 // W3T_TALK_NPC there, as in talk_probe). Only the member answers, up to three times; the leader's game must take each
 // answer and show the same questions. Nothing is saved: the games play on a copy.
-function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_RemotePlayer, leads : bool) : bool
+// dialog_shared (`shared`): the member speaks to nobody. It stands 6 m away, and the leader's conversation must start for it
+// too (coopEnemies.ws, FollowTalk). Both log what the conversation did to their quests and purse.
+// W3T_TALKS=off, the reverse control: the member stays outside. W3T_TALKS=gone: as if the person were missing in the member's
+// world, where the scene itself is played instead. W3T_TALKS=shop, with
+// W3T_TALK_NPC=Shopkeeper: the leader speaks to a merchant, and the member must stay outside.
+function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_RemotePlayer, leads : bool, shared : bool) : bool
 {
     var coop : r_CoopEnemies;
     var picks : r_DialogPicks;
@@ -316,7 +321,16 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
         }
         bot.scenarioFlag = true;
         bot.ally = new W3T_Ally in bot;
+        bot.ally.playMoney = thePlayer.GetMoney();
+        coop.talksOn = W3T_GetEnv("W3T_TALKS") != "off";
+        coop.talkerGoneForTest = W3T_GetEnv("W3T_TALKS") == "gone";
+        coop.SetFollowForTest(true);
+        W3T_ProbeSnapshot(bot);
         bot.scenarioVec = W3T_TalkPins(W3T_GetEnv("W3T_TALK_PIN"));
+        if(shared && !leads)
+        {
+            bot.scenarioVec += VecFromHeading(0) * 6.0;
+        }
         thePlayer.Teleport(bot.scenarioVec);
         bot.PlayNext("goes to the pin");
         return false;
@@ -336,6 +350,30 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
     switch(bot.scenarioPhase)
     {
         case 1:
+            if(shared && !leads)
+            {
+                if(W3T_GetEnv("W3T_TALKS") == "shop")
+                {
+                    return W3T_StaysOut(bot, coop, other);
+                }
+                if(coop.SceneNow() != "")
+                {
+                    W3T_Log("TALK2 brought in: " + coop.SceneNow() + ", the leader's " + coop.LeaderSceneSeen() + ", by " + coop.lastFollowInput);
+                    bot.PlayNext("in the leader's conversation");
+                    return false;
+                }
+                if(coop.PlayerInScene(other.username))
+                {
+                    if(bot.scenarioCount == 0)
+                    {
+                        bot.scenarioCount = 1;
+                        bot.scenarioTime = bot.ElapsedS();
+                    }
+                    return W3T_PlayWait(bot, 8, "the leader talks, and this player hears nothing: " + coop.lastFollowFault);
+                }
+                W3T_HoldAt(bot.scenarioVec);
+                return W3T_PlayWait(bot, 60, "the leader never talked to anyone");
+            }
             W3T_HoldAt(bot.scenarioVec);
             if(bot.PlayFor() < 14 || (!leads && !coop.PlayerInScene(other.username)))
             {
@@ -349,6 +387,12 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
             }
             spot = npc.GetWorldPosition() + VecFromHeading(npc.GetHeading()) * 1.6;
             thePlayer.TeleportWithRotation(spot, VecToRotation(npc.GetWorldPosition() - spot));
+            if(shared)
+            {
+                npc.OnInteraction("Talk", thePlayer);   // what the talk key does
+                bot.PlayNext("talks to " + npc.GetDisplayName());
+                return false;
+            }
             bot.PlayNext("talks to " + npc.GetDisplayName() + ": " + npc.PlayDialog());
             return false;
 
@@ -360,6 +404,10 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
             }
             if(leads)
             {
+                if(W3T_GetEnv("W3T_TALKS") == "shop")
+                {
+                    return bot.PlayFor() > 16;
+                }
                 if(picks.taken >= 1 && (coop.SceneNow() == "" || picks.taken >= 3))
                 {
                     bot.PlayNext("took " + picks.taken + " answers of the member's");
@@ -385,9 +433,32 @@ function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_Remo
             return W3T_PlayWait(bot, 150, "asked " + picks.asked);
 
         case 3:
-            return bot.PlayFor() > 4;
+            if(bot.PlayFor() < 8)
+            {
+                return false;
+            }
+            W3T_ProbeDiff(bot, "the conversation");
+            W3T_Log("TALK2 crowns " + (thePlayer.GetMoney() - bot.ally.playMoney) + ", scene now '" + coop.SceneNow() + "'");
+            return true;
     }
     return false;
+}
+
+// dialog_shared with W3T_TALKS=shop, member: 12 s of the leader at a counter, and nothing here
+function W3T_StaysOut(bot : W3T_Bot, coop : r_CoopEnemies, leader : r_RemotePlayer) : bool
+{
+    if(coop.SceneNow() != "")
+    {
+        W3T_FailNow("brought into the leader's shop: " + coop.SceneNow());
+        return false;
+    }
+    if(!coop.PlayerInScene(leader.username))
+    {
+        bot.scenarioTime = bot.ElapsedS();
+        return false;
+    }
+    W3T_Log("TALK2 outside: " + coop.lastFollowFault);
+    return bot.PlayFor() > 12 && StrFindFirst(coop.lastFollowFault, "shop") >= 0;
 }
 
 // an answer that is the party's: another one each time, the last that qualifies when there are fewer

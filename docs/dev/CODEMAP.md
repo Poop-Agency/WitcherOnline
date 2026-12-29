@@ -33,7 +33,7 @@ In `coopEnemies.ws`: `CoopVersion()` (9817, the version players compare), `COOP_
 | `jr` | leader | journal changes, tracked quest, scene skips, rewards | `SendJournal`, 8449 |
 | `jn` | leader | the whole journal, page by page | 8524 |
 | `fx` | leader | quest facts changed this session, page by page | `SendFacts`, 9101 |
-| `sc` | leader | the scene just entered or left | `SendSceneLine`, 9217 |
+| `sc` | leader | the scene just entered or left, and whom the leader spoke to | `SendSceneLine`, 9217 |
 | `np` | leader | people one can talk to near a member | `SendNearPeople`, 3539 |
 | `pg`, `pr` | member, leader | round trip time, question and answer | 3641, 3692 |
 | `hz` | anyone | the horse left behind, effects on the player, mod version | `SendParkedHorse`, 4548 |

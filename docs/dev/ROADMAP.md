@@ -24,6 +24,7 @@ The owner's goal (2026-12-28): the fork, plus everything the original does bette
 - ⏳ helping a fallen friend up, invitations, dissolving the party (#14): the same, invitations against a scripted member only; rules confirmed by the owner (2026-12-29)
 - ⏳ finishers for everyone (#15): [prototype](FINISHERS.md): the leader's, seen by a member (`finisher_seen`); members' own finishers come later
 - ⏳ any member picks the dialogue answer (#27): passes between two games, in a real conversation too (`dialog_pick`, `dialog_talk`)
+- ⏳ the leader's conversations start for the members near it (#29): passes between two games (`dialog_shared`); a member's own do not reach the leader yet (#30)
 - ⬜ what the owner picks in the inventory
 
 **Done when** each feature chosen passes its test between two copies of the game, with its reverse control.
