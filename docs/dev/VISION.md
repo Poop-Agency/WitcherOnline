@@ -36,4 +36,4 @@ of `partyPlay.ws`.
 
 1. What to take next from the original: [INVENTORY.md](INVENTORY.md).
 2. The second set of loot: a gift we keep, or a bug? (#9)
-3. The name and version numbers of our release (#16). Until then `CoopVersion()` still says 0.7.2, and does not warn a player of the original 0.7.2.
+3. The name of our release (#16). Its test package is 0.8.0 (#33), so that a player of 0.7.2 is warned.

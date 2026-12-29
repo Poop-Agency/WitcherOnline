@@ -34,6 +34,24 @@ def copy_tree(src, dst, skip=lambda name, path: False):
             shutil.copy2(path, out)
 
 
+def lfs_pointers(folder):
+    """Files under `folder` that are Git LFS pointers: a clone without git-lfs has a few lines of text in place of each
+    asset bundle, and the game would show no player at all."""
+    found = []
+    for dp, _, fns in os.walk(folder):
+        for f in fns:
+            with open(os.path.join(dp, f), "rb") as file:
+                if file.read(40).startswith(b"version https://git-lfs"):
+                    found.append(os.path.join(dp, f))
+    return found
+
+
+def text_for_players(src, dst):
+    """A guide, with Windows line ends and a byte order mark, so that any Notepad shows its accents."""
+    with open(src, encoding="utf-8") as i, open(dst, "w", encoding="utf-8-sig", newline="\r\n") as o:
+        o.write(i.read())
+
+
 def git_archive(repo, out_zip, *paths):
     subprocess.run(["git", "-C", repo, "archive", "--format=zip", "-o", out_zip, "HEAD", *paths], check=True)
 
@@ -98,6 +116,10 @@ def main():
     copy_tree(os.path.join(w, "dlc", "dlcWitcherOnline"), os.path.join(out, "dlc", "dlcWitcherOnline"))
     copy_tree(os.path.join(w, "bin", "config"), os.path.join(out, "bin", "config"))
 
+    pointers = lfs_pointers(out)
+    if pointers:
+        sys.exit(f"Git LFS pointers instead of the real files (run git lfs pull): {pointers}")
+
     # The scene input table: a member needs a scene's input name to play the cutscene its leader is watching,
     # and the names are only in the game's own scene resources. Built from them once (scene_inputs.py), and
     # the same for everyone on this game version, so the package carries it.
@@ -130,13 +152,13 @@ def main():
     docs = os.path.join(out, "W3Coop")
     os.makedirs(os.path.join(docs, "licenses"))
     os.makedirs(os.path.join(docs, "source"))
-    shutil.copy2(os.path.join(HERE, "README.txt"), docs)
+    for name in ("README.txt", "GUIDE.txt", "GUIDE-FR.txt"):
+        text_for_players(os.path.join(HERE, name), os.path.join(docs, name))
     shutil.copy2(os.path.join(WO, "LICENSE"), os.path.join(docs, "licenses", "WitcherOnline-GPL-3.0.txt"))
     shutil.copy2(os.path.join(BRIDGE, "LICENSE.txt"), os.path.join(docs, "licenses", "WitcherNativeBridge-MIT.txt"))
     shutil.copy2(os.path.join(UAL, "LICENSE"), os.path.join(docs, "licenses", "UltimateASILoader-MIT.txt"))
     # Witcher Online is GPL-3.0: ship the modified source with the binaries
-    branch = subprocess.run(["git", "-C", WO, "branch", "--show-current"], capture_output=True, text=True, check=True).stdout.strip()
-    source_zip(WO, os.path.join(docs, "source", f"WitcherOnline-{branch}.zip"), "client", "server", "witcher/mods", "LICENSE", "README.md")
+    source_zip(WO, os.path.join(docs, "source", f"WitcherOnline-{version}.zip"), "client", "server", "witcher/mods", "LICENSE", "README.md")
     git_archive(TOOLS, os.path.join(docs, "source", "w3relay.zip"), "relay")
     # the bridge carries a fix for game build 5.0.0.1090142 (its string helper signature)
     source_zip(BRIDGE, os.path.join(docs, "source", "WitcherNativeBridge.zip"), "src", "include", "LICENSE.txt", "README.md",

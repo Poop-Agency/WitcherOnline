@@ -1,0 +1,76 @@
+THE WITCHER 3 WITH FRIENDS: THE GUIDE
+=====================================
+
+One player is the LEADER: their world counts (monsters, quests, difficulty).
+Everyone keeps their own Geralt and their own save.
+
+
+1. BEFORE (everyone)
+--------------------
+- The Witcher 3 Remastered on Steam, up to date, and Steam running.
+- Be friends on Steam.
+- Copy your saves somewhere safe: Documents\The Witcher 3\gamesaves
+- Start from the same point of the story. Otherwise some conversations are not shared.
+- Play in the same language.
+- The host only: install Java 21 or newer, https://adoptium.net
+
+
+2. INSTALL (everyone, from the same zip)
+----------------------------------------
+1. Close the game.
+2. Steam: right-click The Witcher 3 > Manage > Browse local files.
+3. Copy everything in the zip (bin, dlc, mods, W3Coop) into that folder. Accept to replace files if Windows asks.
+4. No "Custom Player Characters", "Chill Out" or "Fast travel from anywhere" mod next to it.
+
+
+3. PLAY
+-------
+1. The host opens    bin\w3coop\Host co-op.cmd    types a name, and invites the others in the Steam window.
+2. The others open   bin\w3coop\Join co-op.cmd    and type a name. The host's game is found by itself.
+   Names: 2 to 16 letters, digits or _, and a different one for everybody.
+3. Keep these windows open while you play. Steam shows "Spacewar": that is normal, there is nothing to buy.
+4. Everyone starts The Witcher 3 from Steam and loads their save.
+5. Meet in the same region, at the same place.
+6. The friends walk up to the leader, press the interact key and answer "Yes" to "Join ...'s party?".
+   To leave: the same, "No" to the trade, then "Yes" to "Leave ...'s party?".
+
+
+4. WHAT IS SHARED
+-----------------
+- Monsters: you fight the same ones. Stay within 60 m of the leader.
+- Conversations: when one of you talks to someone, the players near come in too. Anyone picks the answer, and the first counts
+  for all.
+- Cutscenes, quests and their rewards.
+- The difficulty: the leader's.
+- Shops, craftsmen and what is in your bags stay your own.
+
+If you fall, you are not dead:
+- a friend stands next to you for 3 seconds and gets you up with half your health;
+- alone, you get up after 30 seconds with a quarter;
+- if everyone falls, you all get up after 5 seconds, for 10% of your crowns (500 at most).
+
+
+5. IF SOMETHING GOES WRONG
+--------------------------
+- "Steam is not running": start Steam, then open the window again.
+- "Looking for a friend" that lasts: the host's window must be open, and you must be friends on Steam.
+- "Hosting needs Java": install Java 21, then try again.
+- A message about the version ("plays W3Coop ..."): you do not have the same zip. Install the same one.
+- "Script Compilation Errors" at startup: another mod clashes. Remove it.
+- You cannot see each other: same region? both windows open? different names?
+- A bug: write down the time, what each of you saw, and who was the leader. Close the game and keep these two files
+  BEFORE starting it again:
+      bin\WitcherOnline\WitcherOnline.log
+      bin\x64_dx12\WitcherNativeBridge.log
+
+
+6. STOP, OR REMOVE IT ALL
+-------------------------
+- Stop: save, quit the game, then close the window. The host closes last.
+- To remove the mod: the files to delete are listed in README.txt, under "Uninstall".
+
+
+THIS IS A TEST VERSION
+----------------------
+Tested by bots, with two games on one PC. Two people on two PCs have not played it yet. Nothing is tested with three or four.
+A member's finishers are not shown to the others yet.

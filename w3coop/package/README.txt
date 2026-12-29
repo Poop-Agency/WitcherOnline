@@ -2,6 +2,7 @@ WITCHER 3 CO-OP (Witcher Online for The Witcher 3 Remastered)
 =============================================================
 
 See your friends in your world and travel together. Each player keeps their own save.
+In a hurry? GUIDE.txt (English) or GUIDE-FR.txt (français) is one page. This file is the long version.
 
 In a party (walk up to a friend's character, press the interact key and answer "Yes" to
 "Join ...'s party?"), the party leader's world is the one that counts:
@@ -19,16 +20,17 @@ In a party (walk up to a friend's character, press the interact key and answer "
   up on what it did before you arrived and not only on what happens next.
 - What the leader's quests pay reaches you too: the experience your own level earns, the crowns,
   and the items in your own pack. Rewards from before you joined are not paid out.
-- Cutscenes and dialogues play in each player's own game when their quest gets there; stay near
-  the leader (within 8 m) to share them. The leader's dialogue choices are picked for everyone
-  in the same dialogue (also if you get there a few seconds later), and when the leader skips a
-  line or cutscene, it is skipped for you too.
+- Conversations are the whole party's. Whoever talks to someone, leader or member, the players near (30 m)
+  come into the same conversation a second or two later. Anyone can pick the answer: the first one counts, for all. Shops,
+  craftsmen, the stash and Gwent stay each player's own. When the person is not in the other's world, or has nothing to say
+  there, the one who spoke carries on alone. When the leader skips a line or a cutscene, it is skipped for you too.
+- The leader's difficulty is everyone's while you are in the party. Your own comes back when you leave.
 - Watch Leader's Cutscenes (on by default, in the mod's options) plays the cutscene your leader
   has just entered in your own game, so you watch it together instead of standing around. It
   needs the people of that scene to be in your world, which they are when you are both at the
   same point of the same quest; when they are not, nothing happens and you are told about the
   cutscene as before. Turn it off if you would rather your own save was untouched: the scene
-  runs in your game as well, so whatever it sets there is set for you too.
+  runs in your game as well, so whatever it sets there is set for you too. It turns shared conversations off as well.
 - You see each other's signs, not only the casting gesture: Igni's fire, Aard's wave, Axii,
   Yrden's trap on the ground and Quen's shield, and the sign gathering in the caster's hand.
   Bombs and crossbow bolts fly and explode for everyone too.
@@ -46,9 +48,10 @@ In a party (walk up to a friend's character, press the interact key and answer "
 - If the leader has not got as far as you on a quest, your game says so once, with the quest's name:
   their world is the one you are both in, so what you finished may still be standing there.
 - Farther than about 60 m from the leader, your own world's monsters take over again.
-- If you die, load your save as usual: you stay in the party, and the leader's monsters leave
-  your character alone until you are back. If you load a save from before one of the leader's quest
-  rewards, you get that reward again.
+- If you fall, you are down instead of dead. A friend standing next to you (2.5 m) for 3 seconds gets you up with half your
+  health. Alone, you get up after 30 seconds with a quarter. If everyone is down, everyone gets up after 5 seconds with half,
+  and pays 10% of their crowns, 500 at most. On a horse or a boat, or as Ciri, a death is the game's own: load your save, you
+  stay in the party. If you load a save from before one of the leader's quest rewards, you get that reward again.
 - Everyone sees each other's horse: ridden, and standing where its rider left it.
 - In a party, your party members' names and health show under your own health bar ("Hide Party
   HUD" in the mod's options turns that off). The name carries the round trip to that player in
@@ -56,7 +59,8 @@ In a party (walk up to a friend's character, press the interact key and answer "
   will feel like. It counts both games' own waiting, so it reads a little above a network ping.
 - When the leader fast-travels (to another region, or far away at once), you are asked whether
   to follow; "Yes" takes you to the leader.
-- Leaving the party: interact with the leader again and answer "Yes".
+- Leaving the party: interact with the leader again, answer "No" to the trade, then "Yes" to "Leave ...'s party?".
+- The leader can also invite: the round player menu, "Invite to my party".
 - If a friend near you runs another W3Coop version, both of you get a message: install the same
   version (other versions work only in part). A message that someone "sends no W3Coop updates"
   means an older W3Coop on their side, or an older server on the host's.
@@ -77,14 +81,14 @@ Without it a duel is played against the AI and cancelled when it closes; no bet 
 
 What you need
 -------------
-- The Witcher 3: Wild Hunt Remastered (patch 5.01, also its update of 2026-10-29, build 5.0.0.1090142)
-  on Steam, and Steam running. Earlier versions of this package crash at startup on that update.
+- The Witcher 3: Wild Hunt Remastered on Steam, and Steam running. Everyone on the same build:
+  this version was tested on 5.0.0.1145604.
 - Your friends in your Steam friends list.
 - The host only: Java 21 or newer (https://adoptium.net). Joining players don't need it.
 
 Install (everyone)
 ------------------
-1. Close the game.
+1. Close the game. Keep a copy of your saves (Documents\The Witcher 3\gamesaves).
 2. Copy everything in this folder (bin, dlc, mods, W3Coop) into your Witcher 3 folder,
    the one that already has "bin" and "content" in it
    (Steam: right-click the game > Manage > Browse local files).
@@ -111,15 +115,14 @@ If something goes wrong
   Join co-op.cmd --lobby NUMBER from a command prompt in bin\w3coop.
 - A "Script Compilation Errors" window at startup: another mod clashes; remove it and retry.
   If the errors name WO_ functions (WO_Send, WO_Str, ...) and a "WitcherNativeBridge" message
-  came first: a game update changed what the mod needs. Look for a newer W3Coop release; until
+  came first: a game update changed what the mod needs. Look for a newer version of this package; until
   then, uninstall it (below) to play without it.
 - The round player menu (trading, emotes) is built again for Remastered in this version. If it
   still comes up empty for you, start the game with -debugscripts (Steam: Properties > General >
   Launch options), press ~ in game and use cooptrade() to trade with the player next to you,
   coopjoin(Name) and coopleave() for the party. Witcher Online's own commands work there too:
   chat("..."), teleport(Name) and the emotes (wave(), bow(), dance(), ...).
-- The game crashes right at startup after a game update: the same; an older W3Coop than 0.3.1
-  crashes this way on the update of 2026-10-29.
+- The game crashes right at startup after a game update: the same.
 - Igni never sets anything on fire, nothing bleeds or gets knocked down: another mod replaced
   the game's effect list. The Steam Workshop mod "Consumables Balanced" does; unsubscribe from it
   (this happens without co-op too).
@@ -133,25 +136,16 @@ bin\config\base\modWitcherOnline.ini and W3Coop.
 
 Credits and licenses
 --------------------
-Witcher Online by rejuvenate7 and contributors (GPL-3.0), ported to Remastered here.
+Witcher Online by rejuvenate7 and contributors (GPL-3.0). Ported to Remastered, with shared monsters and quests and the
+Steam relay, by Emillock (W3Coop 0.7.2). This version is by Poop-Agency: github.com/Poop-Agency/WitcherOnline
 WitcherNativeBridge by Flawkee and rejuvenate7 (MIT). Ultimate ASI Loader by ThirteenAG (MIT).
 Licenses and the full source of the modified parts are in W3Coop\licenses and W3Coop\source.
-Status: tested with automated bots, two game copies on one PC, also through real Steam between
-two accounts. Covered: seeing each other, movement, riding, chat, emotes and trading; shared
-monsters (hits, attacks, hit reactions, hit sounds, status effects, bombs and bolts, deaths,
-summoned creatures, big fights of up to 48 monsters, leaving and coming back; their copies walk and
-run like the leader's monsters); a player's death and respawn; journal progress, quest facts and
-dialogue choices; the loot of a shared kill; a cutscene keeping the monsters off; the leader's
-people stood in a member's world.
-A session of two players on two PCs over the internet, on version 0.5.0, reported ten faults; all
-ten are fixed or measured working since. This version passes all 66 automated two-player tests, but
-two people on two PCs have not played it yet, so it stays a pre-release.
-Not tested with three or more players, only with stand-ins for them.
-Known limits: a monster's copy plays the same attacks, dodges, parries and taunts, but for a few
-swings (some of the bear's, the water hag's) it starts about 0.1-0.3 s late and then catches up.
-Finishers on a shared monster are not shown to the others (it just comes apart as it dies). A
-cutscene plays in each game separately, and only where your world has the people it needs; when it
-cannot, you are offered to wait for your friend instead. If the leader quits the game while a
-temporary quest state is set, that state can stay in your game. If your games run in different
-languages, a dialogue choice goes by its place in the list. The leader's people stood in your world
-are a sight only - no talking, no trading.
+Status: a test version. Checked by script between two copies of the game on one PC: the falls, the difficulty, the shared
+conversations and answers, the cutscenes. Not played yet by two people on two PCs, nor by three or more.
+Known limits:
+- Start from saves at the same point of the story: a conversation or a cutscene is only shared where both worlds have its people.
+- A monster's copy starts a few of its attacks 0.1-0.3 s late, then catches up.
+- The leader's finishers are shown to the others, sometimes as another finisher. A member's own are not shown.
+- If the leader quits the game while a temporary quest state is set, that state can stay in your game.
+- If your games run in different languages, a dialogue answer goes by its place in the list.
+- People of the leader's who are missing from your world are stood there as a sight only: no talking, no trading.
