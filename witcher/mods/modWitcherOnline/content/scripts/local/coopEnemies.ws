@@ -548,6 +548,7 @@ class r_CoopEnemies
     private var followTalked : bool;             // this game has tried to speak to them
     public var talksOn : bool;
     default talksOn = true;
+    public var talkerGoneForTest : bool;         // as if that person did not stand in this world
     public var talksFollowed : int;
     public var sceneFollows : int;               // scenes this game started by following its leader
     public var sceneLines : int;                 // scene lines heard, before any of the checks below
@@ -9482,7 +9483,7 @@ class r_CoopEnemies
         }
         followTalked = true;
         npc = LeadersTalker();
-        if(!npc)
+        if(!npc || talkerGoneForTest)
         {
             WO_PartyLog("TALK " + followName + " is not here");
             return false;
@@ -10622,17 +10623,18 @@ function IsAvailable() : bool
 // a member this near the leader (m) is brought into the leader's conversations
 function WO_TALK_RANGE() : float { return 30.0; }
 
-// the scenes behind a shop counter, by where the game keeps them
+// The scenes behind a shop counter, by their file name: shop_novigrad_market_smith_01, ... or a folder named shops. All 176 of
+// the game match, and nothing of a quest. No backslash here: a script keeps "\\" as two, and it matches no path.
 function WO_IsShopScene(path : string) : bool
 {
     var low : string;
 
     low = StrLower(path);
-    if(StrFindFirst(low, "\\shops\\") >= 0)
+    if(StrFindFirst(low, "shop_") >= 0)
     {
         return true;
     }
-    return StrFindFirst(low, "\\shop_") >= 0;
+    return StrFindFirst(low, "shops") >= 0;
 }
 
 function CoopEncode(text : string) : string
