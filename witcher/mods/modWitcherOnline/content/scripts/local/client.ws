@@ -939,7 +939,8 @@ statemachine class r_MultiplayerClient
             }
         }
 
-        if(hasActiveDialogChoices() && remotePlayer.menuName == "InCutscene" && remotePlayer.dialogChoices.Size() > 0 && isRemotePlayerCloseForDialogSync(remotePlayer)
+        // a member may answer too (dialogPicks.ws): it waits for the leader only once it has
+        if((getCoopEnemies().GetDialogPicks().IsHolding() || !getCoopEnemies().GetDialogPicks().on) && hasActiveDialogChoices() && remotePlayer.menuName == "InCutscene" && remotePlayer.dialogChoices.Size() > 0 && isRemotePlayerCloseForDialogSync(remotePlayer)
             && choicesAlike(remotePlayer.dialogChoices) && !pendingSyncedDialogChoice && !(remotePlayer.lastDialogIndex >= 0 && remotePlayer.lastDialogCount > 0 && remotePlayer.lastDialogCount != remotePlayer.prevDialogCount))
         {
             text = WO_Text(2111114102) + " " + joinedParty;

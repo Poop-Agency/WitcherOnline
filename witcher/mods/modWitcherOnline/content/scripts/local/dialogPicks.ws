@@ -144,6 +144,11 @@ class r_DialogPicks
         return holding && index == heldIndex;
     }
 
+    public function IsHolding() : bool
+    {
+        return holding;
+    }
+
     private function GoOnAlone(client : r_MultiplayerClient)
     {
         var choices : array<SSceneChoice>;

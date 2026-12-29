@@ -288,3 +288,125 @@ function W3T_PicksMember(bot : W3T_Bot, client : r_MultiplayerClient, leader : r
     }
     return false;
 }
+
+// dialog_talk, two bots: the same in a real conversation of the game, with the person at the quest pin W3T_TALK_PIN (or
+// W3T_TALK_NPC there, as in talk_probe). Only the member answers, up to three times; the leader's game must take each
+// answer and show the same questions. Nothing is saved: the games play on a copy.
+function W3T_TalkTwo(bot : W3T_Bot, client : r_MultiplayerClient, other : r_RemotePlayer, leads : bool) : bool
+{
+    var coop : r_CoopEnemies;
+    var picks : r_DialogPicks;
+    var npc : CNewNPC;
+    var spot : Vector;
+    var shown : string;
+    var index : int;
+
+    coop = client.getCoopEnemies();
+    picks = coop.GetDialogPicks();
+    if(!leads && !client.getInParty())
+    {
+        client.joinParty(other.username);
+        return false;
+    }
+    if(!bot.scenarioFlag)
+    {
+        if((leads && coop.GetRole() != 1) || bot.ElapsedS() < 8)
+        {
+            return false;
+        }
+        bot.scenarioFlag = true;
+        bot.ally = new W3T_Ally in bot;
+        bot.scenarioVec = W3T_TalkPins(W3T_GetEnv("W3T_TALK_PIN"));
+        thePlayer.Teleport(bot.scenarioVec);
+        bot.PlayNext("goes to the pin");
+        return false;
+    }
+    if(client.hasActiveDialogChoices())
+    {
+        shown = W3T_TalkChoicesStr(client);
+    }
+    if(shown != bot.scenarioText)
+    {
+        bot.scenarioText = shown;
+        bot.scenarioValue = bot.ElapsedS();
+        W3T_Log("TALK2 choices:" + shown);
+    }
+    W3T_Log("TALK2 " + bot.scenarioPhase + " scene=" + coop.SceneNow() + " otherActive=" + other.dialogChoicesActive + " asked for="
+        + FloatToStringPrec(bot.ElapsedS() - bot.scenarioValue, 1) + " accepted=" + bot.acceptedChoice + " " + picks.StateText());
+    switch(bot.scenarioPhase)
+    {
+        case 1:
+            W3T_HoldAt(bot.scenarioVec);
+            if(bot.PlayFor() < 14 || (!leads && !coop.PlayerInScene(other.username)))
+            {
+                return W3T_PlayWait(bot, 45, "the leader never talked to anyone");
+            }
+            npc = W3T_TalkTarget(W3T_GetEnv("W3T_TALK_NPC"));
+            if(!npc)
+            {
+                W3T_FailNow("nobody here to talk to");
+                return false;
+            }
+            spot = npc.GetWorldPosition() + VecFromHeading(npc.GetHeading()) * 1.6;
+            thePlayer.TeleportWithRotation(spot, VecToRotation(npc.GetWorldPosition() - spot));
+            bot.PlayNext("talks to " + npc.GetDisplayName() + ": " + npc.PlayDialog());
+            return false;
+
+        case 2:
+            if(picks.alone > 0)
+            {
+                W3T_FailNow("the leader did not take the answer: " + picks.StateText());
+                return false;
+            }
+            if(leads)
+            {
+                if(picks.taken >= 1 && (coop.SceneNow() == "" || picks.taken >= 3))
+                {
+                    bot.PlayNext("took " + picks.taken + " answers of the member's");
+                }
+                return W3T_PlayWait(bot, 150, "took " + picks.taken + " answers");
+            }
+            if(picks.asked >= 1 && (coop.SceneNow() == "" || picks.asked >= 3) && !client.hasActiveDialogChoices())
+            {
+                bot.PlayNext("answered " + picks.asked + " times, last with " + bot.acceptedChoice);
+                return false;
+            }
+            if(shown != "" && !picks.IsHolding() && other.dialogChoicesActive && bot.ElapsedS() - bot.scenarioValue > 2.5)
+            {
+                index = W3T_TalkAnswer(client.getDialogChoices(), picks.asked);
+                if(index < 0)
+                {
+                    W3T_Log("TALK2 only answers of its own are left");
+                    return picks.asked >= 1;
+                }
+                W3T_TalkPick(index);
+                W3T_Log("TALK2 member clicks [" + index + "], still asked " + client.hasActiveDialogChoices());
+            }
+            return W3T_PlayWait(bot, 150, "asked " + picks.asked);
+
+        case 3:
+            return bot.PlayFor() > 4;
+    }
+    return false;
+}
+
+// an answer that is the party's: another one each time, the last that qualifies when there are fewer
+function W3T_TalkAnswer(choices : array<SSceneChoice>, skip : int) : int
+{
+    var i, best : int;
+
+    best = -1;
+    for(i = 0; i < choices.Size(); i += 1)
+    {
+        if(!choices[i].disabled && !WO_IsOwnBusiness(choices[i].dialogAction))
+        {
+            best = i;
+            skip -= 1;
+            if(skip < 0)
+            {
+                break;
+            }
+        }
+    }
+    return best;
+}
