@@ -24,20 +24,25 @@ class r_CoopFinishers
     private var length : float;
     private var sentAt : float;
     private var sends : int;
-    public var chosen : name;        // what the game picked, for the pairing that follows it
+    private var chosen : name;       // what the game picked, for the pairing that follows it
 
     // member
     private var heard : int;         // the last finisher acted on
     private var heardEpoch : int;
 
     // tests
-    public var started, told, played, refused : int;
+    public var started, told, held, played, refused : int;
     public var lastRefused : string;
 
     default on = true;
     default sentAt = -999;
 
     // ---------------------------------------------------------------- the leader's
+
+    public function OnChosen(picked : name)
+    {
+        chosen = picked;
+    }
 
     // the game pairs this Geralt with a victim
     public function OnPaired(master : CEntity, slave : CEntity)
@@ -57,6 +62,7 @@ class r_CoopFinishers
         anim = WO_FinisherShown(NameToString(chosen));
         if(netId == 0 || anim == "")
         {
+            Refuse(NameToString(chosen) + " on monster " + netId);
             return;
         }
         victim = (CActor)slave;
@@ -88,6 +94,7 @@ class r_CoopFinishers
             waitsFor = npc;
             waitsSince = now;
         }
+        held += 1;
         return now - waitsSince < WO_FINISHER_WAIT();
     }
 
@@ -212,7 +219,7 @@ function GetFinisherSynAnimName(optional nonLethalFinisher : bool) : name
     coop = CoopEnemiesHere();
     if(coop)
     {
-        coop.GetFinishers().chosen = picked;
+        coop.GetFinishers().OnChosen(picked);
     }
     return picked;
 }

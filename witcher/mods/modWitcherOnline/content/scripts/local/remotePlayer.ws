@@ -1574,6 +1574,10 @@ statemachine class r_RemotePlayer
 
         updateAnimState();
         updateChillOut();
+        if (WO_Now() < finisherUntil)
+        {
+            prevFinisherTime = lastFinisher;   // the real one is playing (playFinisher)
+        }
         updateGeraltAnims();
         updateHeldItems();
         updateEquippedItems();
@@ -3363,6 +3367,7 @@ statemachine class r_RemotePlayer
         yrdenRunes.Clear();
     }
 
+    // Nothing more fits in here: past 64 KB of compiled code the game crashes when it next starts (PITFALLS.md).
     private function updateGeraltAnims()
     {
         var anim : r_Anim;
@@ -5901,10 +5906,6 @@ statemachine class r_RemotePlayer
         }
 
         // woman complete*
-        if (WO_Now() < finisherUntil)
-        {
-            prevFinisherTime = lastFinisher;   // the real one is playing (playFinisher)
-        }
         if (prevFinisherTime < 0.0f)
         {
             prevFinisherTime = lastFinisher;

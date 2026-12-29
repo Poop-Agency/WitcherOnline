@@ -52,6 +52,11 @@ def main() -> int:
     errors = [l for l in text.splitlines() if l.startswith("Error")]
     for line in errors[:60]:
         print(re.sub(r"\((\d+)\)", r":\1", line, count=1))
+    # the check closes with 0 or 3 when it ran to its end; anything else (0xC0000005) and nothing was judged
+    code = re.search(r"exited rc=(\d+)", out)
+    if code and int(code.group(1)) not in (0, 3):
+        print("THE GAME CRASHED during the check - not a pass")
+        return 1
     refused = mods_refused(box)
     if refused:
         print("MODS REFUSED (" + ",".join(refused) + "): the game would not load them - not a pass")

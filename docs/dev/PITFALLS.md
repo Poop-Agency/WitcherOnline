@@ -17,6 +17,8 @@ from there or from the fork's history, and were not checked again.
   compiled scripts, not by the code. Command: `witcher3.exe -verifyscriptsandexit`, with `SteamAppId` and `SteamGameId` set to 292030.
 - **`x64.final.redscripts` in `content\content0` is written again** when the mods change: it is the game's compiled scripts, mods included.
 
+- **The scripts refuse to reach into an object a function returns** (`GetX().y`, read or written; calling a method on it is fine), nor to write a field of `thePlayer` directly: the mod is refused without a word. Put the object in a
+  variable first (#15).
 - **This build shows no text for a script error** (#3): it turns the mod off and goes on. `compile.py` says `MODS REFUSED`; find the line by emptying functions one
   at a time.
 - **A missing DLC bundle makes a save load for ever** (#5): black window, one core busy, no message. Cause met: a clone without Git LFS holds 130-byte pointers.

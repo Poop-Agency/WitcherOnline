@@ -6,9 +6,13 @@
 function W3T_FinisherLeader(bot : W3T_Bot, coop : r_CoopEnemies, member : r_RemotePlayer) : bool
 {
     var npc : CNewNPC;
+    var finishers : r_CoopFinishers;
+    var geralt : CR4Player;
     var item : SItemUniqueId;
 
-    coop.GetFinishers().on = W3T_GetEnv("W3T_FINISHERS") != "off";
+    geralt = thePlayer;
+    finishers = coop.GetFinishers();
+    finishers.on = W3T_GetEnv("W3T_FINISHERS") != "off";
     if(bot.scenarioCount == 0)
     {
         W3T_EnemyAttacksLeader(bot, coop, member, "gameplay\community\community_npcs\nml\regular\baron_bandit_strong_sword.w2ent");
@@ -22,16 +26,20 @@ function W3T_FinisherLeader(bot : W3T_Bot, coop : r_CoopEnemies, member : r_Remo
         {
             return false;   // the member needs a moment to copy it
         }
-        thePlayer.forceFinisher = true;
-        thePlayer.forceFinisherAnimName = 'man_finisher_01_rp';
+        geralt.forceFinisher = true;
+        geralt.forceFinisherAnimName = 'man_finisher_01_rp';
         if(W3T_GetEnv("W3T_FINISHER") != "")
         {
-            thePlayer.forceFinisherAnimName = WO_ToName(W3T_GetEnv("W3T_FINISHER"));
+            geralt.forceFinisherAnimName = WO_ToName(W3T_GetEnv("W3T_FINISHER"));
         }
         npc.SetAttitude(thePlayer, AIA_Hostile);
         npc.SetHealthPerc(0.01);
+        npc.SetImmortalityMode(AIM_None, AIC_Default);    // one that would only be knocked out gets a head butt
+        npc.SetImmortalityMode(AIM_None, AIC_Combat);
+        npc.SetImmortalityMode(AIM_None, AIC_Scene);
+        npc.SetImmortalityMode(AIM_None, AIC_Fistfight);
         bot.scenarioPhase = 1;
-        W3T_Log("FIN leader strikes, finisher " + NameToString(thePlayer.forceFinisherAnimName));
+        W3T_Log("FIN leader strikes, finisher " + NameToString(geralt.forceFinisherAnimName));
     }
     if(npc.IsAlive())
     {
@@ -41,26 +49,35 @@ function W3T_FinisherLeader(bot : W3T_Bot, coop : r_CoopEnemies, member : r_Remo
             return false;
         }
         W3T_SwingAt(bot, npc);
+        item = thePlayer.GetInventory().GetItemFromSlot('l_weapon');
+        W3T_Log("FIN leader weapon=" + thePlayer.GetCurrentMeleeWeaponType() + " steel=" + thePlayer.IsWeaponHeld('steelsword')
+            + " silver=" + thePlayer.IsWeaponHeld('silversword') + " left=" + thePlayer.GetInventory().IsIdValid(item)
+            + " second=" + thePlayer.IsSecondaryWeaponHeld() + " human=" + npc.IsHuman() + " woman=" + npc.IsWoman()
+            + " barred=" + npc.HasAbility('DisableFinishers') + " air=" + thePlayer.IsInAir() + " down=" + npc.HasBuff(EET_Knockdown)
+            + " unconscious=" + npc.WillBeUnconscious() + " sign=" + thePlayer.IsCurrentSignChanneled()
+            + " auto=" + theGame.GetInGameConfigWrapper().GetVarValue('Gameplay', 'AutomaticFinishersEnabled')
+            + " hp=" + FloatToStringPrec(npc.GetHealthPercents(), 3));
         return false;
     }
     if(bot.scenarioPhase == 1)
     {
         bot.scenarioPhase = 2;
         bot.scenarioFrom.Y = bot.ElapsedS();
-        W3T_Log("FIN leader the bandit is dead; automatic finisher " + npc.HasAbility('ForceFinisher'));
+        W3T_Log("FIN leader the bandit is dead; for a finisher " + (thePlayer.GetFinisherVictim() == npc)
+            + ", automatic " + npc.HasAbility('ForceFinisher'));
     }
     W3T_Log("FIN leader t=" + FloatToStringPrec(bot.ElapsedS() - bot.scenarioFrom.Y, 2) + " finishing=" + thePlayer.isInFinisher
-        + " begun=" + coop.GetFinishers().started + " told=" + coop.GetFinishers().told
+        + " begun=" + finishers.started + " told=" + finishers.told + " held=" + finishers.held + " skipped=" + finishers.lastRefused
         + " apart=" + FloatToStringPrec(VecDistance(thePlayer.GetWorldPosition(), npc.GetWorldPosition()), 2) + " "
-        + coop.BodyStateOf(npc) + " wounded=" + W3T_Wounded(npc));
+        + coop.BodyStateOf(npc) + " pelvis=" + FloatToStringPrec(W3T_BoneUp(npc, 'pelvis'), 2) + " wounded=" + W3T_Wounded(npc));
     if(bot.ElapsedS() - bot.scenarioFrom.Y < 9)
     {
         return false;
     }
-    thePlayer.forceFinisher = false;
-    if(coop.GetFinishers().on && coop.GetFinishers().started != 1)
+    geralt.forceFinisher = false;
+    if(finishers.on && finishers.started != 1)
     {
-        W3T_FailNow("finishers begun: " + coop.GetFinishers().started);
+        W3T_FailNow("finishers begun: " + finishers.started);
         return false;
     }
     return true;
@@ -116,10 +133,11 @@ function W3T_FinisherMember(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
         bot.scenarioFrom.Y = bot.ElapsedS();
         bot.scenarioValue = 0;
     }
+    W3T_LookAt(npc.GetWorldPosition());
     up = StringToFloat(StrBeforeFirst(StrAfterFirst(coop.BodyStateOf(npc), "up="), " "), -9);
     apart = VecDistance(leader.ghost.GetWorldPosition(), npc.GetWorldPosition());
     W3T_Log("FIN member t=" + FloatToStringPrec(bot.ElapsedS() - bot.scenarioFrom.Y, 2) + " played=" + finishers.played
-        + " apart=" + FloatToStringPrec(apart, 2) + " " + coop.BodyStateOf(npc) + " wounded=" + W3T_Wounded(npc)
+        + " apart=" + FloatToStringPrec(apart, 2) + " " + coop.BodyStateOf(npc) + " pelvis=" + FloatToStringPrec(W3T_BoneUp(npc, 'pelvis'), 2) + " wounded=" + W3T_Wounded(npc)
         + " free=" + thePlayer.IsActionAllowed(EIAB_Movement));
     if(finishers.played == 0)
     {
@@ -161,4 +179,14 @@ function W3T_PlayStuck(bot : W3T_Bot) : bool
         W3T_FailNow("the finisher never ended");
     }
     return false;
+}
+
+// how high a bone is over where the body stands
+function W3T_BoneUp(npc : CNewNPC, bone : name) : float
+{
+    var spot, feet : Vector;
+
+    spot = CoopBoneSpot(npc, bone);
+    feet = npc.GetWorldPosition();
+    return spot.Z - feet.Z;
 }

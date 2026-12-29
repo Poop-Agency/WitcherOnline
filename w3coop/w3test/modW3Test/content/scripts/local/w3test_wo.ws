@@ -939,6 +939,7 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
 
     if(scenario == "leader_death")
     {
+        W3T_FallsOff();   // the game's own death, and the save it loads
         if(W3T_GetEnv("W3T_ROLE") == "mover")
         {
             return W3T_LeaderDeathLeader(bot, client.getCoopEnemies(), players);
@@ -948,6 +949,7 @@ function W3T_ScenarioCheck(bot : W3T_Bot) : bool
 
     if(scenario == "member_death")
     {
+        W3T_FallsOff();   // the game's own death, and the save it loads
         if(W3T_GetEnv("W3T_ROLE") == "mover")
         {
             return W3T_DeathLeader(bot, client.getCoopEnemies(), players);

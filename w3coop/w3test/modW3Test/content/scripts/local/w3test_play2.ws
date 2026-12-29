@@ -267,3 +267,12 @@ function W3T_PlayWiped(bot : W3T_Bot, party : r_PartyPlay, next : string) : bool
     bot.PlayNext(next);
     return false;
 }
+
+// scenarios about the game's own death
+function W3T_FallsOff()
+{
+    var party : r_PartyPlay;
+
+    party = PartyPlayHere();
+    party.fallsOn = false;
+}
