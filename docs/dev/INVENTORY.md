@@ -4,9 +4,9 @@ The goal: keep the fork, and give it everything the original does better. Compar
 guide, its text file (`en.csv`) and its Java and C++ sources, against our base (0.7.2). Its game scripts cannot be read (D1), so **how well** its features work is
 unknown. We write ours anew (D2).
 
-## Written, tested in one game against a scripted member
+## Written and tested
 
-Test: `run_test.py party_play`. Not yet tried between two real games.
+Tests: `run_test.py party_play` (one game against a scripted member, all of them) and `party_two` (two games: difficulty, falls, dissolving).
 
 | Feature | Issue |
 |---|---|

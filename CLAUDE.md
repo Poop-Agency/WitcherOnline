@@ -48,9 +48,9 @@ Details: [docs/dev/PITFALLS.md](docs/dev/PITFALLS.md).
 
 ## Current status
 
-**M0 and M1 in progress.** GitHub builds every part from source, and the testbed plays with one copy of the game on build 5.0.0.1145604. Written and passing
-`party_play` against a scripted member: the leader's difficulty, falls and help, invitations (#13, #14). **No two games have met yet.** **Next**: the owner's
-choices in [INVENTORY.md](docs/dev/INVENTORY.md) and the rules for falls (VISION.md), then `see_each_other` and `movement` with two copies (#5).
+**M0 and M1 in progress.** Two copies of the game play by script on build 5.0.0.1145604 (2026-12-29): `see_each_other` and `movement` pass (#5), and `party_two`
+passes for the leader's difficulty, falls and help (#13, #14). **Next**: the owner's choices in [INVENTORY.md](docs/dev/INVENTORY.md) and the rules for falls
+(VISION.md), and the prototype of finishers (#15).
 
 ## Working rules
 
