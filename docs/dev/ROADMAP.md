@@ -12,7 +12,7 @@ Legend: ⏳ in progress · ⬜ to do · ✅ done · ⛔ blocked
 - ✅ **M0.1** the mod runs on game build 5.0.0.1145604 (#2, 2026-12-28)
 - ⏳ **M0.2** Windows tools for building and testing (#3): in place, in review
 - ⏳ **M0.3** build everything from source (#4): GitHub builds every part, in review
-- ⏳ **M0.4** testbed (#5): one copy plays by script; two copies not tried
+- ⏳ **M0.4** testbed (#5): two copies play by script: `see_each_other` and `movement` pass (2026-12-29)
 - ⬜ **M0.5** remove what an older Witcher Online left in the game folder (#6)
 - ✅ **M0.6** CI green (#7, 2026-12-28)
 
@@ -20,8 +20,8 @@ Legend: ⏳ in progress · ⬜ to do · ✅ done · ⛔ blocked
 
 ## ⏳ M1: what the original does better
 The owner's goal (2026-12-28): the fork, plus everything the original does better. The list, and what is left to choose: [INVENTORY.md](INVENTORY.md).
-- ⏳ the leader's difficulty for all (#13): written, passes against a scripted member
-- ⏳ helping a fallen friend up, invitations, dissolving the party (#14): the same; the owner has the rules to confirm
+- ⏳ the leader's difficulty for all (#13): passes between two games (`party_two`)
+- ⏳ helping a fallen friend up, invitations, dissolving the party (#14): the same, invitations against a scripted member only; the owner has the rules to confirm
 - ⏳ finishers for everyone (#15): [studied](FINISHERS.md) by reading the code; next, a prototype with one finisher
 - ⬜ what the owner picks in the inventory
 
