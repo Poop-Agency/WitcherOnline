@@ -2205,7 +2205,7 @@ class r_CoopEnemies
 
         e = FindHostEnemy(netId);
         ghost = GhostOf(sender);
-        if(!GetFinishers().on || !e || !ghost)
+        if(!GetFinishers().IsOn() || !e || !ghost)
         {
             return false;
         }
@@ -2329,7 +2329,7 @@ class r_CoopEnemies
                 {
                     if(now - e.finishAt > WO_FINISHER_WAIT())
                     {
-                        GetFinishers().expired += 1;
+                        GetFinishers().OnExpired();
                         KillHeld(e);
                     }
                 }
@@ -2396,13 +2396,18 @@ class r_CoopEnemies
         by = e.finishBy;
         e.finishBy = "";
         e.npc.GetMovingAgentComponent().GetMovementAdjustor().CancelByName('w3coop_held');
-        e.npc.CancelAIBehavior(e.finishAi);
         e.npc.SetImmortalityMode(AIM_None, AIC_SyncedAnim);
+        if(e.finishStart > 0)
+        {
+            e.npc.FinisherAnimStart();   // as the game's own victims: no death animation after the finisher's
+        }
         ApplyHit(by, e.netId, 1, none, lengths, (int)EHRT_None);
         if(e.npc.IsAlive())
         {
             e.npc.Kill('W3Coop', true);
         }
+        // only now: given its own mind back alive, it begins a blow that carries the body off, here and on the copies
+        e.npc.CancelAIBehavior(e.finishAi);
     }
 
     private function IsMyPartyMember(user : string) : bool
@@ -6397,15 +6402,16 @@ class r_CoopEnemies
         {
             p.attackSeq = attackSeq;
             // (one already cut short isn't played)
-            if(p.alive && (attackTask != "" || attackAnimText != "") && !attackCut)
+            if(p.alive && p.finishUntil <= 0 && (attackTask != "" || attackAnimText != "") && !attackCut)
             {
                 p.attackAnimAt = attackAnimAt;
                 p.attackAnimGotAt = WO_Now();
                 PlayAttack(p, attackTask, attackAnimText, attackTarget, attackGraph);
             }
         }
-        else if(attackAnimText != "" && attackAnimText != p.attackAnimText && !p.attackCut)
+        else if(p.alive && p.finishUntil <= 0 && attackAnimText != "" && attackAnimText != p.attackAnimText && !p.attackCut)
         {
+            // (never on a dead one: the blow would stand the body up again and walk it off)
             // the animation follows its task's start; a later one is the attack's next part (a counter: its dodge, then
             // its lunge)
             p.attackAnimAt = attackAnimAt;
@@ -6431,7 +6437,7 @@ class r_CoopEnemies
             }
         }
         // its 3-state attack's end phase began on the leader (or a hit cut it short)
-        if(attackSeq == p.attackSeq && GraphPlays(p) && !p.graphEnded
+        if(p.alive && attackSeq == p.attackSeq && GraphPlays(p) && !p.graphEnded
             && (StrAfterLast(attackGraph, ":") == "1" || p.attackCut))
         {
             EndGraphAttack(p, StringToInt(StrBeforeLast(StrAfterFirst(attackGraph, ":"), ":"), -1));
@@ -8260,6 +8266,10 @@ class r_CoopEnemies
             p.npc.CancelAIBehavior(p.aiId);
             p.aiId = 0;
         }
+        p.npc.SetImmortalityMode(AIM_None, AIC_Default);   // one that would only faint gets a head butt instead
+        p.npc.SetImmortalityMode(AIM_None, AIC_Combat);
+        p.npc.SetImmortalityMode(AIM_None, AIC_Scene);
+        p.npc.SetImmortalityMode(AIM_None, AIC_Fistfight);
         applyingHostState = true;
         p.npc.Kill('Finisher', true, thePlayer);
         applyingHostState = false;
@@ -8679,7 +8689,7 @@ class r_CoopEnemies
         hit.frac = MinF(1, dmg / maxHp);
         hit.reaction = (int)action.GetHitReactionType();
         lastHitFrac = hit.frac;
-        if(action.IsActionMelee() && GetFinishers().on)
+        if(action.IsActionMelee() && GetFinishers().IsOn())
         {
             if(WO_MayFinish(npc))
             {
@@ -10649,7 +10659,7 @@ class r_CoopEnemies
 // this build's W3Coop version (package/build_package.py checks it against the version it packages)
 function CoopVersion() : string
 {
-    return "0.8.0";
+    return "0.8.1";
 }
 
 // what a puppet keeps of a hit, so the vanilla hit reaction runs (its health is the leader's anyway)

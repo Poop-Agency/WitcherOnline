@@ -73,4 +73,3 @@ If you fall, you are not dead:
 THIS IS A TEST VERSION
 ----------------------
 Tested by bots, with two games on one PC. Two people on two PCs have not played it yet. Nothing is tested with three or four.
-A member's finishers are not shown to the others yet.

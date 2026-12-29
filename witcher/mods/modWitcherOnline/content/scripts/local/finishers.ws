@@ -170,6 +170,16 @@ class r_CoopFinishers
         WO_PartyLog("FINISHER agreed: " + user + " on " + id);
     }
 
+    public function IsOn() : bool
+    {
+        return on;
+    }
+
+    public function OnExpired()
+    {
+        expired += 1;
+    }
+
     public function SendGrants(now : float, epoch : int)
     {
         var text : string;
@@ -475,10 +485,11 @@ function WO_CanStrike(npc : CNewNPC) : bool
         return false;
     }
     gap = npc.GetWorldPosition() - thePlayer.GetWorldPosition();
-    return AbsF(gap.Z) < 0.4 && VecLength2D(gap) < 4;
+    return (AbsF(gap.Z) < 0.4 || thePlayer.forceFinisher) && VecLength2D(gap) < 4;   // (forced: any height, as in the game)
 }
 
-// ...and the rest of it, with the game's own odds. A copy carries 'DisableFinishers' (MakePuppet), so that part is the leader's.
+// ...and the rest of it, with the game's own odds. Whether it may have one at all is the leader's
+// to say (HoldForFinisher): a copy carries 'DisableFinishers' (MakePuppet), and its template's own immortality.
 function WO_MayFinish(npc : CNewNPC) : bool
 {
     var targets : array<CActor>;
@@ -493,7 +504,7 @@ function WO_MayFinish(npc : CNewNPC) : bool
     {
         return false;
     }
-    if(!npc.IsHuman() || npc.IsWoman() || npc.WillBeUnconscious() || npc.IsKnockedUnconscious() || npc.HasBuff(EET_Knockdown)
+    if(!npc.IsHuman() || npc.IsWoman() || npc.IsKnockedUnconscious() || npc.HasBuff(EET_Knockdown)
         || npc.HasBuff(EET_HeavyKnockdown) || npc.HasBuff(EET_Ragdoll) || npc.HasBuff(EET_Frozen))
     {
         return false;

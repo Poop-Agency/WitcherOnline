@@ -2,6 +2,7 @@
 // unless set) and the member has to see both halves of it, then a body on the ground.
 // W3T_FINISHERS=off, the reverse control: the copy dies at once and the member fails, having seen no finisher.
 // W3T_FINISH_BY=member: the member kills it instead (W3T_MemberFinishes, W3T_LeaderSees), and the leader has to see that.
+// W3T_FINISHER=any then forces nothing: the game's own odds and choice, from a spot level with the bandit.
 // W3T_FINISHERS=deaf then has the member ignore the leader's answer: no finisher, and the bandit still dies for both.
 // scenarioPhase: leader 1 bandit ready, 2 struck, 3 dead; member 1 in the party, 2 playing, 3 over.
 
@@ -289,7 +290,7 @@ function W3T_LeaderSees(bot : W3T_Bot, coop : r_CoopEnemies, member : r_RemotePl
     W3T_Log("FINM leader t=" + FloatToStringPrec(bot.ElapsedS() - bot.scenarioFrom.Y, 2) + " alive=" + npc.IsAlive()
         + " agreed=" + finishers.granted + " seen=" + finishers.played + " expired=" + finishers.expired
         + " skipped=" + finishers.lastRefused + " apart=" + FloatToStringPrec(VecDistance(member.ghost.GetWorldPosition(), npc.GetWorldPosition()), 2)
-        + " " + coop.BodyStateOf(npc) + " pelvis=" + FloatToStringPrec(W3T_BoneUp(npc, 'pelvis'), 2) + " wounded=" + W3T_Wounded(npc)
+        + " " + coop.BodyStateOf(npc) + " body=" + W3T_VecStr(CoopBoneSpot(npc, 'pelvis')) + " pelvis=" + FloatToStringPrec(W3T_BoneUp(npc, 'pelvis'), 2) + " wounded=" + W3T_Wounded(npc)
         + " free=" + thePlayer.IsActionAllowed(EIAB_Movement));
     if(thePlayer.isInFinisher || !thePlayer.IsActionAllowed(EIAB_Movement))
     {
@@ -340,14 +341,24 @@ function W3T_MemberFinishes(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
     var geralt : CR4Player;
     var mode : string;
     var up : float;
+    var i : int;
 
     geralt = thePlayer;
     finishers = coop.GetFinishers();
     mode = W3T_GetEnv("W3T_FINISHERS");
     finishers.on = mode != "off";
     finishers.deaf = mode == "deaf";
+    if(W3T_GetEnv("W3T_FINISHER") == "any" && bot.scenarioFrom.Y == 0)
+    {
+        bot.scenarioFrom.Y = bot.ElapsedS();
+        W3T_ToOpenGround();
+    }
     if(!client.getInParty())
     {
+        if(bot.scenarioFrom.Y > 0 && bot.ElapsedS() - bot.scenarioFrom.Y < 3)
+        {
+            return false;   // the leader sees it arrive first: the bandit appears next to it
+        }
         W3T_Log("PARTY join " + leader.username);
         thePlayer.SetImmortalityMode(AIM_Invulnerable, AIC_Cheat, true);
         client.joinParty(leader.username);
@@ -355,11 +366,11 @@ function W3T_MemberFinishes(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
     }
     if(!bot.scenarioEntity)
     {
-        if(coop.PuppetCount() > 0)
+        for(i = 0; i < coop.PuppetCount(); i += 1)
         {
-            if(coop.PuppetAt(0).IsHuman())
+            if(coop.PuppetAt(i).IsHuman())
             {
-                bot.scenarioEntity = coop.PuppetAt(0);
+                bot.scenarioEntity = coop.PuppetAt(i);
                 bot.scenarioFrom.X = bot.ElapsedS();
             }
         }
@@ -368,9 +379,9 @@ function W3T_MemberFinishes(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
     npc = (CNewNPC)bot.scenarioEntity;
     if(bot.scenarioPhase == 0)
     {
-        geralt.forceFinisher = true;
+        geralt.forceFinisher = W3T_GetEnv("W3T_FINISHER") != "any";
         geralt.forceFinisherAnimName = 'man_finisher_01_rp';
-        if(W3T_GetEnv("W3T_FINISHER") != "")
+        if(W3T_GetEnv("W3T_FINISHER") != "" && geralt.forceFinisher)
         {
             geralt.forceFinisherAnimName = WO_ToName(W3T_GetEnv("W3T_FINISHER"));
         }
@@ -396,8 +407,13 @@ function W3T_MemberFinishes(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
             W3T_FailNow("the copy would not die");
             return false;
         }
+        if(W3T_GetEnv("W3T_FINISHER") == "any" && W3T_Above(npc) > 0.3)
+        {
+            W3T_StepLevel(npc);
+            return false;
+        }
         W3T_SwingAt(bot, npc);
-        W3T_Log("FINM member strikes, may=" + WO_MayFinish(npc) + " asked=" + finishers.asked + " skipped=" + finishers.lastRefused);
+        W3T_Log("FINM member strikes, may=" + WO_MayFinish(npc) + " can=" + WO_CanStrike(npc) + W3T_WhyNot(npc) + " asked=" + finishers.asked + " skipped=" + finishers.lastRefused);
         return false;
     }
     if(bot.scenarioPhase == 1)
@@ -414,7 +430,7 @@ function W3T_MemberFinishes(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
     W3T_Log("FINM member t=" + FloatToStringPrec(bot.ElapsedS() - bot.scenarioFrom.Y, 2) + " finishing=" + thePlayer.isInFinisher
         + " begun=" + finishers.started + " told=" + finishers.told + " skipped=" + finishers.lastRefused
         + " apart=" + FloatToStringPrec(VecDistance(thePlayer.GetWorldPosition(), npc.GetWorldPosition()), 2) + " " + coop.BodyStateOf(npc)
-        + " pelvis=" + FloatToStringPrec(W3T_BoneUp(npc, 'pelvis'), 2) + " wounded=" + W3T_Wounded(npc)
+        + " body=" + W3T_VecStr(CoopBoneSpot(npc, 'pelvis')) + " pelvis=" + FloatToStringPrec(W3T_BoneUp(npc, 'pelvis'), 2) + " wounded=" + W3T_Wounded(npc)
         + " free=" + thePlayer.IsActionAllowed(EIAB_Movement) + " attack=" + thePlayer.IsActionAllowed(EIAB_LightAttacks));
     if(bot.ElapsedS() - bot.scenarioFrom.Y < 9)
     {
@@ -442,4 +458,96 @@ function W3T_MemberFinishes(bot : W3T_Bot, client : r_MultiplayerClient, coop : 
         return false;
     }
     return true;
+}
+
+// what WO_MayFinish looks at
+function W3T_WhyNot(npc : CNewNPC) : string
+{
+    var gap : Vector;
+    var targets : array<CActor>;
+
+    targets = thePlayer.GetMoveTargets();
+    gap = npc.GetWorldPosition() - thePlayer.GetWorldPosition();
+    return " (auto=" + theGame.GetInGameConfigWrapper().GetVarValue('Gameplay', 'AutomaticFinishersEnabled')
+        + " forced=" + thePlayer.forceFinisher + " air=" + thePlayer.IsInAir() + " sign=" + thePlayer.IsCurrentSignChanneled()
+        + " second=" + thePlayer.IsSecondaryWeaponHeld() + " scene=" + theGame.IsDialogOrCutscenePlaying()
+        + " left=" + thePlayer.inv.IsIdValid(thePlayer.inv.GetItemFromSlot('l_weapon')) + " dz=" + FloatToStringPrec(gap.Z, 2)
+        + " d=" + FloatToStringPrec(VecLength2D(gap), 2) + " man=" + npc.IsHuman() + " woman=" + npc.IsWoman()
+        + " targets=" + targets.Size() + " room=" + theGame.GetWorld().NavigationCircleTest(npc.GetWorldPosition(), 2.0)
+        + " faint=" + npc.WillBeUnconscious() + "/" + npc.IsKnockedUnconscious() + ")";
+}
+
+// this player to a spot 1.8 m from the bandit and level with it: the game makes no finisher across 0.4 m of height
+function W3T_StepLevel(npc : CNewNPC)
+{
+    var at, spot, best : Vector;
+    var rot : EulerAngles;
+    var z, off : float;
+    var i : int;
+
+    at = npc.GetWorldPosition();
+    off = 0.25;
+    for(i = 0; i < 24; i += 1)
+    {
+        spot = at + VecFromHeading(i * 15.0) * 1.8;
+        if(theGame.GetWorld().NavigationComputeZ(spot, at.Z - 1.0, at.Z + 1.0, z))
+        {
+            if(AbsF(z - at.Z) < off)
+            {
+                off = AbsF(z - at.Z);
+                best = spot;
+                best.Z = z;
+            }
+        }
+    }
+    W3T_Log("FINM level spot off by " + FloatToStringPrec(off, 2));
+    if(off < 0.25)
+    {
+        rot.Yaw = VecHeading(at - best);
+        thePlayer.TeleportWithRotation(best, rot);
+    }
+}
+
+function W3T_Above(npc : CNewNPC) : float
+{
+    var gap : Vector;
+
+    gap = npc.GetWorldPosition() - thePlayer.GetWorldPosition();
+    return AbsF(gap.Z);
+}
+
+// this player to the nearest open ground within 60 m: the game wants 2 m free around a finisher's victim
+function W3T_ToOpenGround()
+{
+    var world : CWorld;
+    var at, spot, best : Vector;
+    var z, far, room : float;
+    var i, found : int;
+
+    world = theGame.GetWorld();
+    at = thePlayer.GetWorldPosition();
+    room = 2.0;
+    for(far = 0; far <= 60 && room < 3.0; far += 4)
+    {
+        for(i = 0; i < 16; i += 1)
+        {
+            spot = at + VecFromHeading(i * 22.5) * far;
+            if(world.NavigationComputeZ(spot, at.Z - 15.0, at.Z + 15.0, z))
+            {
+                found += 1;
+                spot.Z = z;
+                while(room < 5.0 && world.NavigationCircleTest(spot, room + 0.5))
+                {
+                    room += 0.5;
+                    best = spot;
+                }
+            }
+        }
+    }
+    W3T_Log("FINM open ground: " + FloatToStringPrec(room, 1) + " m free, " + FloatToStringPrec(VecDistance(at, best), 0) + " m away, of "
+        + found + " spots");
+    if(room > 2.0)
+    {
+        thePlayer.Teleport(best);
+    }
 }
