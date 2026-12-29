@@ -3,6 +3,7 @@
 # Usage: server_coop_test.py [--port 41900]
 import argparse
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -13,6 +14,13 @@ from config import WO  # noqa: E402
 from run_test import kill_tree  # noqa: E402
 
 JAR = os.path.join(WO, "server", "build", "WitcherServer.jar")
+
+
+
+def channel_limit():
+    """MAX_COOP_CHANNELS, read from the server's source: the limit was raised once and this test was forgotten."""
+    source = open(os.path.join(WO, "server", "src", "WitcherServer.java"), encoding="utf-8").read()
+    return int(re.search(r"MAX_COOP_CHANNELS = (\d+);", source).group(1))
 
 
 def client(port):
@@ -67,14 +75,15 @@ def main():
         if collect(bob, 1.0).get(("Alice", "en")) != ["en", "7", "2", "0"]:
             failures.append("Alice's updated 'en' state did not replace the old one")
 
-        # The server allows 16 channels per player, each named with at most 8 characters.
-        # "en" already occupies one slot; the 16th new channel must be rejected.
-        accepted = {f"c{i}" for i in range(1, 16)}
-        for channel in (*sorted(accepted), "c16", "toolongname"):
+        # The server allows so many channels per player, each named with at most 8 characters.
+        # "en" already occupies one slot; the last new channel must be rejected.
+        limit = channel_limit()
+        accepted = {f"c{i}" for i in range(1, limit)}
+        for channel in (*sorted(accepted), f"c{limit}", "toolongname"):
             send(alice, "COOP", "Alice", channel, "x")
         channels = sorted(ch for (who, ch) in collect(bob, 1.0) if who == "Alice")
         if set(channels) != accepted | {"en"}:
-            failures.append(f"channel limit not applied: expected en and c1..c15, got {channels}")
+            failures.append(f"channel limit not applied: expected en and c1..c{limit - 1}, got {channels}")
 
         # At capacity, an update to an existing channel must still be accepted.
         send(alice, "COOP", "Alice", "en", "7", "4", "0")
