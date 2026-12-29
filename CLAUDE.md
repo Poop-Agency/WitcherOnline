@@ -41,6 +41,7 @@ Details: [docs/dev/PITFALLS.md](docs/dev/PITFALLS.md).
 
 - **A game update can break the native bridge**: compare the build with ARCHITECTURE.md's table before blaming the mod.
 - **All players need the same version of the mod**: the co-op messages change from one version to the next.
+- **A script function over 64 KB crashes the game at its second start**: add nothing to `updateGeraltAnims` (#22).
 - **WitcherScript evaluates both sides of `&&` and `||`**: a bounds check does not protect the read next to it.
 - **`local/` at the root is private; `scripts/local/` is the mod's code.** Not the same folder.
 - **This repository is public**: no personal path, name, address or save in a file, an issue or a log.
@@ -49,8 +50,8 @@ Details: [docs/dev/PITFALLS.md](docs/dev/PITFALLS.md).
 ## Current status
 
 **M0 and M1 in progress.** Two copies of the game play by script on build 5.0.0.1145604 (2026-12-29): `see_each_other` and `movement` pass (#5), and `party_two`
-passes for the leader's difficulty, falls and help (#13, #14). **Next**: the owner's choices in [INVENTORY.md](docs/dev/INVENTORY.md) and the rules for falls
-(VISION.md), and the prototype of finishers (#15).
+passes for the leader's difficulty, falls and help (#13, #14). A member sees the leader's finishers (#15, `finisher_seen`). **Next**: the owner's choices in
+[INVENTORY.md](docs/dev/INVENTORY.md) and the rules for falls (VISION.md).
 
 ## Working rules
 
@@ -79,7 +80,7 @@ passes for the leader's difficulty, falls and help (#13, #14). **Next**: the own
 | [docs/dev/ROADMAP.md](docs/dev/ROADMAP.md) | Milestones and their validation criteria |
 | [docs/dev/VISION.md](docs/dev/VISION.md) | What the co-op must be; the owner's open questions |
 | [docs/dev/INVENTORY.md](docs/dev/INVENTORY.md) | What the original does better: done, to choose, left out |
-| [docs/dev/FINISHERS.md](docs/dev/FINISHERS.md) | Study: finishers seen by the whole party (#15) |
+| [docs/dev/FINISHERS.md](docs/dev/FINISHERS.md) | Finishers seen by the whole party: study and prototype (#15) |
 | [docs/dev/DECISIONS.md](docs/dev/DECISIONS.md) | Decisions and their rationale |
 | [docs/dev/ARCHITECTURE.md](docs/dev/ARCHITECTURE.md) | The parts, how they talk, game builds |
 | [docs/dev/CODEMAP.md](docs/dev/CODEMAP.md) | Where things are in the code; the co-op messages |

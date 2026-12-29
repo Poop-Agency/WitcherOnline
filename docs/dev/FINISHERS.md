@@ -1,6 +1,7 @@
 # Finishers seen by the whole party: study (#15)
 
-Read from the scripts and the animation files of build 5.0.0.1145604 on 2026-12-28. **Nothing here has been run in the game.** `game:` = the game's own
+Read from the scripts and the animation files of build 5.0.0.1145604 on 2026-12-28, **then built and run between two games on 2026-12-29**: see
+"What the prototype showed". The design below is as first written. `game:` = the game's own
 scripts, `content0/scripts/game/`; `mod:` = `witcher/mods/modWitcherOnline/content/scripts/local/`.
 
 ## Answer
@@ -78,10 +79,21 @@ One finisher, `man_finisher_01_rp`, forced with `thePlayer.forceFinisher` and `f
 - **A first half with one copy of the game**: a scripted ally (`FakeAlly` in `w3coop/run_test.py`) leads, shares one human enemy
   (to write: it sends none today) and sends the message. It answers the three unknowns below before anything else is written.
 
-## Not known until the game runs
+## What the prototype showed (2026-12-29)
 
-1. Whether the human copies play the victim's half in `NPC_ANIM_SLOT`. The game uses `FinisherSlot`.
-2. Whether the event `Dismemberment` fires when the animation is played that way.
-3. How the body settles when it is killed at the end of the animation, and not before.
+`finisher_seen` **passes** with two copies of the game, and fails with `W3T_FINISHERS=off` ("the copy died with no finisher"). Code: `mod:finishers.ws`, and
+`PlayFinisherOn`, `EndFinisherOn` in `mod:coopEnemies.ws`. The three unknowns, answered:
 
-Also unknown: how the leader's wait behaves with automatic finishers turned off in the options, where the player chooses when to strike.
+1. **Yes, copies play the victim's half in `NPC_ANIM_SLOT`**, whole body. `FinisherSlot` refuses it on a living copy.
+2. **No, `Dismemberment` does not cut the copy in time.** The leader's `dm` message does: the copy loses the limb within 0.1 s of the leader's victim.
+3. **The body settles if it goes limp first and dies after** (0.1 to 0.3 s). Killed at once, it was pulled back upright and thrown 2 m away.
+
+What changed from the design:
+
+- **The leader's body decides the end.** The victim goes limp well before its animation is over (about 1.8 s of 3.0); its death is told at that moment, and the copy
+  falls then. The animation's length is only the fallback.
+- **No places are sent.** The ghost and the copy already follow the leader's; they stood at the same distance from each other as the originals to about 0.1 m.
+- **The leader's game also names the finisher as a plain move of the monster**, once it is over. The copy ignores moves until it is dead, or it would begin again.
+- **Unknown finishers are replaced** by `man_finisher_02_lp` or `man_finisher_01_rp`, by stance, on both characters.
+
+Not tested: the finishers of members, more than one member, a bad connection, automatic finishers turned off in the options.

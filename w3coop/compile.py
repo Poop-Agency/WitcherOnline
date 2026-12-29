@@ -41,9 +41,19 @@ def main() -> int:
     before = owner_docs_state()
     box = os.path.join(WORK, "sandbox-compile")
     env = dict(os.environ, WO_USERNAME="CompileBot", WO_SERVER_IP="127.0.0.1", WO_SERVER_PORT="41999")
-    run = subprocess.run([sys.executable, os.path.join(TOOLS, "w3run.py"), "--timeout", "60", "--tag", tag, "--errors", report,
-                          "--show", "0", "--sandbox", box, "--", "-debugscripts", "-verifyscriptsandexit"], capture_output=True, text=True, env=env)
-    out = run.stdout + run.stderr
+
+    def check() -> str:
+        run = subprocess.run([sys.executable, os.path.join(TOOLS, "w3run.py"), "--timeout", "60", "--tag", tag, "--errors", report,
+                              "--show", "0", "--sandbox", box, "--", "-debugscripts", "-verifyscriptsandexit"],
+                             capture_output=True, text=True, env=env)
+        return run.stdout + run.stderr
+
+    def crashed(output: str) -> bool:
+        # the check closes with 0 or 3 when it ran to its end; anything else (0xC0000005) and nothing was judged
+        code = re.search(r"exited rc=(\d+)", output)
+        return bool(code) and int(code.group(1)) not in (0, 3)
+
+    out = check()
     print("\n".join(l for l in out.splitlines() if re.search("ERRORS|exited|killed|not deployed", l)))
     if owner_docs_state() != before:
         print("THE OWNER'S DOCUMENTS CHANGED during the check")
@@ -52,9 +62,7 @@ def main() -> int:
     errors = [l for l in text.splitlines() if l.startswith("Error")]
     for line in errors[:60]:
         print(re.sub(r"\((\d+)\)", r":\1", line, count=1))
-    # the check closes with 0 or 3 when it ran to its end; anything else (0xC0000005) and nothing was judged
-    code = re.search(r"exited rc=(\d+)", out)
-    if code and int(code.group(1)) not in (0, 3):
+    if crashed(out):
         print("THE GAME CRASHED during the check - not a pass")
         return 1
     refused = mods_refused(box)
@@ -66,6 +74,11 @@ def main() -> int:
         return 1
     if "exited rc=" not in out and not text:
         print("COMPILE CHECK DID NOT RUN:\n" + out[-2000:])
+        return 1
+    # A function over 64 KB of compiled code passes here and crashes the NEXT start, which reads the scripts back
+    # from the game's cache (docs/dev/PITFALLS.md): so the game starts a second time.
+    if crashed(check()):
+        print("THE GAME CRASHED on its second start, reading the compiled scripts back: is a function over 64 KB?")
         return 1
     print("no compile errors")
     return 0

@@ -95,7 +95,7 @@ class r_CoopFinishers
             waitsSince = now;
         }
         held += 1;
-        return now - waitsSince < WO_FINISHER_WAIT();
+        return now - waitsSince < WO_FINISHER_WAIT() && !npc.IsRagdolled();
     }
 
     public function Send(now : float, epoch : int)
@@ -231,7 +231,7 @@ function SetupSimpleSyncAnim(syncAction : name, master, slave : CEntity) : bool
     var coop : r_CoopEnemies;
 
     done = wrappedMethod(syncAction, master, slave);
-    if(syncAction == 'DeathFinisher')
+    if(done && syncAction == 'DeathFinisher')   // (refused, the victim just falls)
     {
         coop = CoopEnemiesHere();
         if(coop)
