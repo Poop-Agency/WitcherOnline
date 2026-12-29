@@ -32,6 +32,7 @@ The owner's goal (2026-12-28): the fork, plus everything the original does bette
 ## ⬜ M2: two players, for real
 - ⬜ a real evening of play on two PCs (#8)
 - ⬜ known limits of 0.7.2: second set of loot (#9), leftover quest state (#10), dialogue across languages (#11)
+- ⏳ a player whose name is all digits can play (#35): in review, passes against the real server, not tried in the game
 
 **Done when** two people play an evening without a blocking bug.
 
